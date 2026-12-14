@@ -58,6 +58,9 @@ jobs:
 
       - run: pnpm check:secrets
 
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
       - name: Create test database
         run: psql "postgres://helpdesk:helpdesk@localhost:5432/helpdesk" -c "CREATE DATABASE helpdesk_test"
 

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { getDb } from "@/db";
 import { getAiProvider } from "@/lib/ai/provider";
 import { auth } from "@/lib/auth";
-import { generateDraft } from "@/lib/drafts/generate";
+import { type DraftEvent, generateDraft } from "@/lib/drafts/generate";
 
 export const maxDuration = 60;
 
@@ -29,10 +29,22 @@ export async function POST(
   const events = generateDraft(getDb(), getAiProvider(), actor, id);
   const encoder = new TextEncoder();
 
+  // Read the first event before answering, so an unknown ticket is a plain 404.
+  let first: IteratorResult<DraftEvent> | null = null;
+  try {
+    first = await events.next();
+  } catch {
+    return Response.json({ error: "The draft could not be created." }, { status: 500 });
+  }
+  if (!first.done && first.value.type === "error" && first.value.notFound) {
+    return Response.json({ error: first.value.message }, { status: 404 });
+  }
+
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
-        const { value, done } = await events.next();
+        const { value, done } = first ?? (await events.next());
+        first = null;
         if (done) {
           controller.close();
           return;

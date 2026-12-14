@@ -133,6 +133,9 @@ What the app does:
 - **Cost and abuse limits.** Daily AI limits per user and in total; demo accounts cannot change their email or password; the draft API only accepts same-origin requests.
 - **Secrets.** Keys only in `.env.local` (git-ignored) and the hosting settings; `pnpm check:secrets` runs in CI and before every push; logs record AI failure reasons, never error messages that could contain customer text.
 
+- **Permission checks are inventoried and tested.** `src/security/route-guards.test.ts` lists every page, route handler and server action with the check it must make, and fails when a new one appears without being listed. `e2e/permissions.spec.ts` tries every protected page as a signed-out visitor, a customer and an agent, and the draft API with every role, another site's origin and an unknown ticket.
+- **Dependencies.** CI runs `pnpm audit --prod --audit-level high`. At the last review (2026-12-14) production dependencies had no known vulnerabilities. One moderate advisory exists in a development-only path (an old `esbuild` inside `drizzle-kit`'s loader; the advisory concerns esbuild's dev server, which that loader does not start).
+
 Remaining limitations (known and accepted for a demo):
 
 - The AI can still write a wrong or misleading draft, for example if a help article is wrong or the model ignores an instruction. This is why every draft needs an agent's approval, and why sources are shown.

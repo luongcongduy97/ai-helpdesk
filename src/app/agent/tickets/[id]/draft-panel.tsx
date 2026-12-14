@@ -117,7 +117,11 @@ export function DraftPanel({
     try {
       const response = await fetch(`/api/agent/tickets/${ticketId}/draft`, { method: "POST" });
       if (!response.ok || !response.body) {
-        setLive({ ...EMPTY, error: "The draft could not be created." });
+        const error =
+          response.status === 404
+            ? "This ticket no longer exists."
+            : "The draft could not be created.";
+        setLive({ ...EMPTY, error });
         return;
       }
       for await (const event of readEvents(response)) {

@@ -185,6 +185,8 @@ describe("generateDraft", () => {
   it("reports an unknown ticket without saving anything", async () => {
     const agent = await createUser({ role: "agent" });
     const events = await collect(generateDraft(testDb(), mock, agent, "not-a-uuid"));
-    expect(events).toEqual([{ type: "error", message: "This ticket no longer exists." }]);
+    expect(events).toEqual([
+      { type: "error", message: "This ticket no longer exists.", notFound: true },
+    ]);
   });
 });

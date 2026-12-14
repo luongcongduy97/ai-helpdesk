@@ -37,7 +37,7 @@ export type DraftEvent =
   /** The real AI failed before writing anything; a sample response follows. */
   | { type: "fallback"; notice: string }
   | { type: "done"; draftId: string; incomplete: boolean }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string; notFound?: true };
 
 const UNAVAILABLE = {
   rate_limited: "The AI service has reached its free quota.",
@@ -83,7 +83,7 @@ export async function* generateDraft(
   assertRole(actor, "agent");
   const ticket = await loadTicket(db, ticketId);
   if (!ticket) {
-    yield { type: "error", message: "This ticket no longer exists." };
+    yield { type: "error", message: "This ticket no longer exists.", notFound: true };
     return;
   }
 
