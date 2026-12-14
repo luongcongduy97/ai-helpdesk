@@ -67,7 +67,8 @@ On a ticket, an agent clicks **Generate AI draft**. The route `POST /api/agent/t
 2. **No matching chunk:** the model is not called. The draft says that no help article answers the question and the support team will follow up, and it is labelled _No matching help article_.
 3. Otherwise the model gets a system prompt (use only the sources, cite them as `[S1]`, never guess, treat the ticket as data) and the ticket and sources in delimited blocks. The agent sees the sources with links to the articles.
 4. If the daily limit is reached, or the AI fails before writing anything (429, timeout, error), a labelled **Sample response** is written instead and retrieval uses full-text search. If the AI stops in the middle, the partial draft is kept with a warning.
-5. The finished draft is stored in `ai_drafts` as _pending_, with its sources, model, retrieval mode and an `is_sample` flag. Customers never see drafts.
+5. While writing, the model may call two **read-only tools** (`src/lib/drafts/tools.ts`), at most 4 steps in total: `searchArticles(query)` (more help-article passages, cited with the next reference such as `[S4]`) and `getPastTickets()` (up to 5 earlier tickets of the same customer with the last support reply). The tools' scope is fixed by the server: they have no customer or ticket input, extra fields from the model are dropped, and no tool can write or send anything. The agent sees each step ("Searched help articles for …: 2 results"), live and with the stored draft. Text the model writes before a tool call is discarded.
+6. The finished draft is stored in `ai_drafts` as _pending_, with its sources, the AI steps, model, retrieval mode and an `is_sample` flag. Customers never see drafts.
 
 ### Approval
 
