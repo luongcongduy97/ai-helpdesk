@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import { TextAreaField } from "@/components/text-area-field";
 import { MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH } from "@/db/schema";
 import { createTicketAction, type NewTicketState } from "../actions";
@@ -11,9 +12,11 @@ export function NewTicketForm() {
     createTicketAction,
     {},
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstInvalid(formRef, state);
   const subjectErrors = state.fieldErrors?.subject;
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1">
         <label htmlFor="subject" className="text-sm font-medium">
           Subject

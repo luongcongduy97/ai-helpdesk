@@ -116,6 +116,12 @@ Gemini's free tier answers `429 RESOURCE_EXHAUSTED` when its limits are reached.
 
 **Results: not yet measured.** No Gemini key has been configured yet. Numbers will be added here, with the model name and the date, after the first real run.
 
+## Accessibility and screen sizes
+
+- Every page works from 360 px phones to desktop; Playwright runs all E2E tests on a desktop and a phone viewport (Pixel 7).
+- The main flows work with the keyboard only (`e2e/keyboard.spec.ts`): a customer sends a ticket, and an agent generates and approves a draft, without a mouse. Focus outlines are always visible.
+- Form errors are linked to their fields (`aria-invalid`, `aria-describedby`), and after a failed submit focus moves to the first field with an error. Loading states and live AI output are announced (`role="status"`).
+
 ## Security
 
 What the app does:

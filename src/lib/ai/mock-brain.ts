@@ -98,7 +98,9 @@ export function mockClassify(text: string): MockClassification {
 }
 
 function summarise(text: string): string {
-  const clean = text.replace(/\s+/g, " ").trim();
+  // The ticket block starts with "Subject: ..." on its own line; summarise the body.
+  const body = text.replace(/^\s*Subject:[^\n]*\n/, "");
+  const clean = (body.trim() ? body : text).replace(/\s+/g, " ").trim();
   const firstSentence = clean.split(/(?<=[.!?])\s/)[0] ?? clean;
   const summary = firstSentence.length > 160 ? `${firstSentence.slice(0, 157)}…` : firstSentence;
   return `Customer writes: ${summary}`;

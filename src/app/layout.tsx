@@ -29,7 +29,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-semibold text-foreground no-underline">
               AI Helpdesk
             </Link>
-            <Suspense fallback={<span className="text-sm text-muted">…</span>}>
+            <Suspense
+              fallback={
+                <span role="status" aria-label="Loading account" className="text-sm text-muted">
+                  …
+                </span>
+              }
+            >
               <UserMenu />
             </Suspense>
           </div>

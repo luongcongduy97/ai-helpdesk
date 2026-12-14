@@ -67,3 +67,11 @@ describe("mockDraft with several chunks of one article", () => {
     expect(draft).not.toContain("[S2]");
   });
 });
+
+describe("mock summary", () => {
+  it("summarises the body, not the subject line", () => {
+    expect(
+      mockClassify("Subject: Phone review\n\nI was charged twice. Please refund.").summary,
+    ).toBe("Customer writes: I was charged twice.");
+  });
+});

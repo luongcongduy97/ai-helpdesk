@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import type { AuthFormState } from "./actions";
 
 type Mode = "sign-in" | "sign-up";
@@ -15,12 +16,14 @@ export function AuthForm({
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstInvalid(formRef, state);
   const next = useSearchParams().get("next") ?? "";
   const isSignUp = mode === "sign-up";
   const suffix = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
       {state.error && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">

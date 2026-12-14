@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import { TextAreaField } from "@/components/text-area-field";
 import { MAX_INPUT_LENGTH } from "@/db/schema";
 
@@ -24,8 +25,10 @@ export function ReplyForm({
   hint?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstInvalid(formRef, state);
   return (
-    <form action={formAction} className="flex flex-col gap-3" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-3" noValidate>
       {state.error && (
         <p role="alert" className="text-sm text-red-700">
           {state.error}

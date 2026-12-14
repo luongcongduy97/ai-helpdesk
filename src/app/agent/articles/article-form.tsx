@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import { TextAreaField } from "@/components/text-area-field";
 import { Notice } from "@/components/ui";
 import { MAX_ARTICLE_LENGTH, MAX_SUBJECT_LENGTH } from "@/db/schema";
@@ -17,10 +18,18 @@ export function ArticleForm({
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState<ArticleFormState, FormData>(action, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstInvalid(formRef, state);
   const values = state.values ?? initial;
   const titleErrors = state.fieldErrors?.title;
   return (
-    <form action={formAction} aria-label="Article" className="flex flex-col gap-5" noValidate>
+    <form
+      ref={formRef}
+      action={formAction}
+      aria-label="Article"
+      className="flex flex-col gap-5"
+      noValidate
+    >
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <div className="flex flex-col gap-1">
         <label htmlFor="title" className="text-sm font-medium">
