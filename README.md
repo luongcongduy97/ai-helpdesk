@@ -88,6 +88,7 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 - Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
 - Tables so far: `users` (with `role`: `customer` or `agent`, and `is_demo`), `sessions`, `accounts`, `verifications` (used by Better Auth), `tickets`, `messages`, `articles`, `article_chunks` and `ai_usage`. Ticket and message text is limited to 2,000 characters by a database check constraint as well as by the server.
 - `article_chunks` holds each article split into pieces of up to 500 characters (by paragraph, then sentence), with `embedding vector(768)` (HNSW index, cosine), `embedding_model` (the model that made the vector) and a generated `search_vector tsvector` (GIN index) for full-text search. Saving an article rebuilds its chunks in one transaction. If embedding fails, the chunks are kept without vectors so full-text search still finds them.
+- **Retrieval** (`src/lib/articles/retrieval.ts`): the question is embedded (task type `RETRIEVAL_QUERY`) and compared by cosine distance with chunks embedded by the same model; the top 3 chunks above a similarity threshold are used. The threshold depends on the embedding model (`RETRIEVAL_MIN_SIMILARITY` overrides it; the Gemini default 0.55 is a starting value, not yet tuned on real data). If the question cannot be embedded (no key, quota, timeout) or no chunk has a vector from the current model, PostgreSQL full-text search (`ts_rank_cd`, words joined with OR) is used instead. An empty result means no suitable article.
 - `pnpm db:reembed` re-embeds articles whose chunks have no vector or were made by another model (for example after switching from `mock` to `gemini`); `pnpm db:reembed --all` rebuilds every article.
 - Migrations live in `drizzle/`. `0000_enable_pgvector.sql` is hand-written because drizzle-kit does not create extensions.
 
@@ -105,18 +106,19 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 
 Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 
-| Variable                       | Purpose                                                       |
-| ------------------------------ | ------------------------------------------------------------- |
-| `DATABASE_URL`                 | PostgreSQL connection string (local Docker by default)        |
-| `TEST_DATABASE_URL`            | Database for integration tests (wiped by the tests)           |
-| `AI_PROVIDER`                  | `mock` (default, no network) or `gemini`                      |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key from Google AI Studio (only for `gemini`)      |
-| `GEMINI_MODEL`                 | Gemini text model, e.g. `gemini-3.5-flash-lite`               |
-| `GEMINI_EMBEDDING_MODEL`       | Gemini embedding model, e.g. `gemini-embedding-2`             |
-| `AI_DAILY_LIMIT_PER_USER`      | Real AI requests per user per UTC day (default 20)            |
-| `AI_DAILY_LIMIT_GLOBAL`        | Real AI requests for the whole demo per UTC day (default 200) |
-| `BETTER_AUTH_SECRET`           | Random secret for signing sessions: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL`              | Public URL of the app, e.g. `http://localhost:3000`           |
+| Variable                       | Purpose                                                            |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `DATABASE_URL`                 | PostgreSQL connection string (local Docker by default)             |
+| `TEST_DATABASE_URL`            | Database for integration tests (wiped by the tests)                |
+| `AI_PROVIDER`                  | `mock` (default, no network) or `gemini`                           |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key from Google AI Studio (only for `gemini`)           |
+| `GEMINI_MODEL`                 | Gemini text model, e.g. `gemini-3.5-flash-lite`                    |
+| `GEMINI_EMBEDDING_MODEL`       | Gemini embedding model, e.g. `gemini-embedding-2`                  |
+| `AI_DAILY_LIMIT_PER_USER`      | Real AI requests per user per UTC day (default 20)                 |
+| `AI_DAILY_LIMIT_GLOBAL`        | Real AI requests for the whole demo per UTC day (default 200)      |
+| `RETRIEVAL_MIN_SIMILARITY`     | Optional cosine-similarity threshold for help-article chunks (0–1) |
+| `BETTER_AUTH_SECRET`           | Random secret for signing sessions: `openssl rand -base64 32`      |
+| `BETTER_AUTH_URL`              | Public URL of the app, e.g. `http://localhost:3000`                |
 
 ## Deploy (Neon + Vercel, free tiers)
 

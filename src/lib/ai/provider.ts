@@ -12,6 +12,11 @@ import { EMBEDDING_DIMENSIONS } from "@/db/schema";
 export { EMBEDDING_DIMENSIONS };
 
 export type AiProviderName = "mock" | "gemini";
+
+/** Bag-of-words mock vectors: texts that share a few key words score about 0.15 to 0.4. */
+export const MOCK_MIN_SIMILARITY = 0.15;
+/** Starting value for Gemini embeddings; not yet tuned on real data (see pnpm eval). */
+export const GEMINI_MIN_SIMILARITY = 0.55;
 export type EmbeddingPurpose = "document" | "query";
 
 export type AiProvider = {
@@ -27,6 +32,11 @@ export type AiProvider = {
   embeddingProviderOptions(
     purpose: EmbeddingPurpose,
   ): Record<string, Record<string, string | number>>;
+  /**
+   * Cosine similarity a chunk needs to count as relevant. It depends on the
+   * embedding model; RETRIEVAL_MIN_SIMILARITY overrides it.
+   */
+  minSimilarity: number;
   /** Shown to agents when the configured provider could not be used. */
   notice?: string;
 };
@@ -36,6 +46,9 @@ const configSchema = z.object({
   GEMINI_MODEL: z.string().trim().optional(),
   GEMINI_EMBEDDING_MODEL: z.string().trim().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().trim().optional(),
+  RETRIEVAL_MIN_SIMILARITY: z
+    .preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(1).optional())
+    .catch(undefined),
 });
 
 export type AiConfig = {
@@ -43,6 +56,7 @@ export type AiConfig = {
   geminiModel?: string;
   geminiEmbeddingModel?: string;
   apiKey?: string;
+  minSimilarity?: number;
 };
 
 export function readAiConfig(env: Record<string, string | undefined> = process.env): AiConfig {
@@ -52,6 +66,7 @@ export function readAiConfig(env: Record<string, string | undefined> = process.e
     geminiModel: parsed.GEMINI_MODEL || undefined,
     geminiEmbeddingModel: parsed.GEMINI_EMBEDDING_MODEL || undefined,
     apiKey: parsed.GOOGLE_GENERATIVE_AI_API_KEY || undefined,
+    minSimilarity: parsed.RETRIEVAL_MIN_SIMILARITY,
   };
 }
 
@@ -66,6 +81,7 @@ export function createMockProvider(notice?: string): AiProvider {
     modelName: `mock/${languageModel.modelId}`,
     embeddingModelName: `mock/${embeddingModel.modelId}@${EMBEDDING_DIMENSIONS}`,
     embeddingProviderOptions: () => ({}),
+    minSimilarity: MOCK_MIN_SIMILARITY,
     notice,
   };
 }
@@ -99,6 +115,7 @@ export function createAiProvider(config: AiConfig): AiProvider {
     embeddingModel,
     modelName: `gemini/${config.geminiModel}`,
     embeddingModelName: `gemini/${config.geminiEmbeddingModel}@${EMBEDDING_DIMENSIONS}`,
+    minSimilarity: config.minSimilarity ?? GEMINI_MIN_SIMILARITY,
     embeddingProviderOptions: (purpose) => ({
       google: {
         outputDimensionality: EMBEDDING_DIMENSIONS,
