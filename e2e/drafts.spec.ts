@@ -19,6 +19,10 @@ test("an agent generates a streamed AI draft based on help articles", async ({ b
   // After streaming, the stored draft is shown with its label and sources.
   await expect(panel.getByTestId("draft-body")).toContainText("[S1]");
   await expect(panel.getByText("Sample response")).toBeVisible();
+  // The agent sees the tool calls the AI made.
+  await expect(panel.getByRole("list", { name: "AI steps" })).toContainText(
+    `Searched help articles for "${subject}"`,
+  );
   // Several chunks of the same article can be sources ([S1], [S2]).
   await expect(
     panel

@@ -24,6 +24,31 @@ function promptText(options: LanguageModelV4CallOptions): string {
   return parts.join("\n");
 }
 
+type MockOutput =
+  | { type: "text"; text: string }
+  | { type: "tool-call"; toolCallId: string; toolName: string; input: string };
+
+/**
+ * With a searchArticles tool and no tool result yet, the mock first searches
+ * the help articles for the ticket subject (so the demo shows the AI steps),
+ * then writes its answer.
+ */
+export function mockOutput(options: LanguageModelV4CallOptions): MockOutput {
+  const hasSearchTool = options.tools?.some((t) => t.name === "searchArticles");
+  const usedTools = options.prompt.some((m) => m.role === "tool");
+  if (hasSearchTool && !usedTools) {
+    const ticket = readBlocks(promptText(options), "ticket")[0]?.content ?? "";
+    const subject = /^Subject: (.*)$/m.exec(ticket)?.[1]?.trim() || "help";
+    return {
+      type: "tool-call",
+      toolCallId: "mock-call-1",
+      toolName: "searchArticles",
+      input: JSON.stringify({ query: subject.slice(0, 200) }),
+    };
+  }
+  return { type: "text", text: mockRespond(options) };
+}
+
 /** What the mock "model" answers, decided from the prompt blocks and the requested format. */
 export function mockRespond(options: LanguageModelV4CallOptions): string {
   const text = promptText(options);
@@ -59,16 +84,36 @@ export function createMockLanguageModel(): LanguageModelV4 {
     modelId: MOCK_LANGUAGE_MODEL_ID,
     supportedUrls: {},
     async doGenerate(options) {
-      const text = mockRespond(options);
+      const output = mockOutput(options);
       return {
-        content: [{ type: "text", text }],
-        finishReason: { unified: "stop", raw: undefined },
-        usage: usage(0, text.length),
+        content: [output],
+        finishReason: { unified: output.type === "text" ? "stop" : "tool-calls", raw: undefined },
+        usage: usage(0, output.type === "text" ? output.text.length : 0),
         warnings: [],
       };
     },
     async doStream(options) {
-      const text = mockRespond(options);
+      const output = mockOutput(options);
+      if (output.type === "tool-call") {
+        const chunks: LanguageModelV4StreamPart[] = [
+          { type: "stream-start", warnings: [] },
+          output,
+          {
+            type: "finish",
+            finishReason: { unified: "tool-calls", raw: undefined },
+            usage: usage(0, 0),
+          },
+        ];
+        return {
+          stream: new ReadableStream<LanguageModelV4StreamPart>({
+            start(controller) {
+              for (const chunk of chunks) controller.enqueue(chunk);
+              controller.close();
+            },
+          }),
+        };
+      }
+      const text = output.text;
       const words = text.split(/(?<=\s)/);
       const chunks: LanguageModelV4StreamPart[] = [
         { type: "stream-start", warnings: [] },

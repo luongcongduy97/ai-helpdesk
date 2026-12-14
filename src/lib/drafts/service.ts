@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { aiDrafts, type DraftSource, messages, tickets } from "@/db/schema";
+import { aiDrafts, type DraftSource, type DraftStep, messages, tickets } from "@/db/schema";
 import { type Actor, assertRole } from "../actor";
 import { replySchema, ticketIdSchema } from "../tickets/validation";
 
@@ -9,6 +9,7 @@ export type PendingDraft = {
   id: string;
   body: string;
   sources: DraftSource[];
+  steps: DraftStep[];
   isSample: boolean;
   model: string;
   retrievalMode: string;
@@ -28,6 +29,7 @@ export async function getPendingDraft(
       id: aiDrafts.id,
       body: aiDrafts.body,
       sources: aiDrafts.sources,
+      steps: aiDrafts.steps,
       isSample: aiDrafts.isSample,
       model: aiDrafts.model,
       retrievalMode: aiDrafts.retrievalMode,

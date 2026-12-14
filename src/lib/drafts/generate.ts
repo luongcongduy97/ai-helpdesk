@@ -1,7 +1,14 @@
-import { streamText } from "ai";
+import { isStepCount, streamText } from "ai";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { aiDrafts, type DraftSource, MAX_INPUT_LENGTH, messages, tickets } from "@/db/schema";
+import {
+  aiDrafts,
+  type DraftSource,
+  type DraftStep,
+  MAX_INPUT_LENGTH,
+  messages,
+  tickets,
+} from "@/db/schema";
 import { type Actor, assertRole } from "../actor";
 import { aiFailureReason } from "../ai/errors";
 import { type AiLimits, LIMIT_MESSAGES, readAiLimits, reserveAiCall } from "../ai/limits";
@@ -9,6 +16,7 @@ import { type AiProvider, createMockProvider } from "../ai/provider";
 import { findRelevantChunks } from "../articles/retrieval";
 import { ticketIdSchema } from "../tickets/validation";
 import { buildDraftPrompt, DRAFT_SYSTEM_PROMPT, NO_SOURCE_REPLY } from "./prompt";
+import { createDraftTools, MAX_TOOL_STEPS, SourceRegistry, summariseToolResult } from "./tools";
 
 export const DRAFT_TIMEOUT_MS = 30_000;
 export const DRAFT_MAX_OUTPUT_TOKENS = 600;
@@ -22,6 +30,10 @@ export type DraftEvent =
       notice?: string;
     }
   | { type: "text"; delta: string }
+  /** The AI called a tool; `sources` is the updated list of sources. */
+  | { type: "step"; step: DraftStep; sources: DraftSource[] }
+  /** Discard the text streamed so far (it came before a tool call). */
+  | { type: "reset" }
   /** The real AI failed before writing anything; a sample response follows. */
   | { type: "fallback"; notice: string }
   | { type: "done"; draftId: string; incomplete: boolean }
@@ -66,7 +78,7 @@ export async function* generateDraft(
   provider: AiProvider,
   actor: Actor,
   ticketId: string,
-  options: { limits?: AiLimits; now?: Date; timeoutMs?: number } = {},
+  options: { limits?: AiLimits; now?: Date; timeoutMs?: number; maxSteps?: number } = {},
 ): AsyncGenerator<DraftEvent> {
   assertRole(actor, "agent");
   const ticket = await loadTicket(db, ticketId);
@@ -98,19 +110,16 @@ export async function* generateDraft(
     // After a fallback to the sample model, use full-text search only.
     useVectors: active === provider,
   });
-  const sources: DraftSource[] = retrieval.chunks.map((chunk, i) => ({
-    ref: `S${i + 1}`,
-    articleId: chunk.articleId,
-    chunkId: chunk.chunkId,
-    title: chunk.title,
-  }));
+  const registry = new SourceRegistry();
+  const initial = retrieval.chunks.map((chunk) => ({ chunk, source: registry.add(chunk) }));
 
-  if (sources.length === 0) {
-    yield { type: "meta", sources, isSample: false, retrievalMode: retrieval.mode, notice };
+  if (initial.length === 0) {
+    yield { type: "meta", sources: [], isSample: false, retrievalMode: retrieval.mode, notice };
     yield { type: "text", delta: NO_SOURCE_REPLY };
     const draftId = await saveDraft(db, actor, ticket.id, {
       body: NO_SOURCE_REPLY,
-      sources,
+      sources: [],
+      steps: [],
       isSample: false,
       model: "none",
       retrievalMode: retrieval.mode,
@@ -119,21 +128,41 @@ export async function* generateDraft(
     return;
   }
 
-  yield { type: "meta", sources, isSample: active.isSample, retrievalMode: retrieval.mode, notice };
+  yield {
+    type: "meta",
+    sources: registry.all(),
+    isSample: active.isSample,
+    retrievalMode: retrieval.mode,
+    notice,
+  };
 
   const prompt = buildDraftPrompt(
     ticket,
-    retrieval.chunks.map((c, i) => ({ ref: sources[i].ref, title: c.title, content: c.content })),
+    initial.map(({ chunk, source }) => ({
+      ref: source.ref,
+      title: chunk.title,
+      content: chunk.content,
+    })),
   );
 
+  const steps: DraftStep[] = [];
   let text = "";
   let incomplete = false;
   for (let attempt = 0; attempt < 2; attempt++) {
     let failure: unknown;
+    const tools = createDraftTools({
+      db,
+      provider: active,
+      ticketId: ticket.id,
+      customerId: ticket.customerId,
+      sources: registry,
+    });
     const result = streamText({
       model: active.languageModel,
       system: DRAFT_SYSTEM_PROMPT,
       prompt,
+      tools,
+      stopWhen: isStepCount(options.maxSteps ?? MAX_TOOL_STEPS),
       temperature: 0.2,
       maxOutputTokens: DRAFT_MAX_OUTPUT_TOKENS,
       maxRetries: 1,
@@ -145,6 +174,24 @@ export async function* generateDraft(
         if (part.type === "text-delta" && part.text) {
           text += part.text;
           yield { type: "text", delta: part.text };
+        } else if (part.type === "tool-call") {
+          // Text written before a tool call ("Let me check...") is not part of the reply.
+          if (text) {
+            text = "";
+            yield { type: "reset" };
+          }
+        } else if (part.type === "tool-result" || part.type === "tool-error") {
+          const input = (part.input ?? {}) as Record<string, unknown>;
+          const step: DraftStep = {
+            tool: part.toolName,
+            input,
+            summary:
+              part.type === "tool-result"
+                ? summariseToolResult(part.toolName, input, part.output)
+                : `${part.toolName} failed`,
+          };
+          steps.push(step);
+          yield { type: "step", step, sources: registry.all() };
         } else if (part.type === "error") {
           failure = part.error;
           break;
@@ -178,7 +225,8 @@ export async function* generateDraft(
 
   const draftId = await saveDraft(db, actor, ticket.id, {
     body: text.trim().slice(0, MAX_INPUT_LENGTH),
-    sources,
+    sources: registry.all(),
+    steps,
     isSample: active.isSample,
     model: active.modelName,
     retrievalMode: retrieval.mode,
@@ -193,6 +241,7 @@ async function saveDraft(
   draft: {
     body: string;
     sources: DraftSource[];
+    steps: DraftStep[];
     isSample: boolean;
     model: string;
     retrievalMode: string;

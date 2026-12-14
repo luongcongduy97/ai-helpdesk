@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { Notice } from "@/components/ui";
-import type { DraftSource } from "@/db/schema";
+import type { DraftSource, DraftStep } from "@/db/schema";
 import type { DraftEvent } from "@/lib/drafts/generate";
 
 export type DraftView = {
   id: string;
   body: string;
   sources: DraftSource[];
+  steps: DraftStep[];
   isSample: boolean;
   noSource: boolean;
 };
@@ -18,11 +19,14 @@ export type DraftView = {
 type Live = {
   body: string;
   sources: DraftSource[];
+  steps: DraftStep[];
   isSample: boolean;
   notice?: string;
   error?: string;
   incomplete?: boolean;
 };
+
+const EMPTY: Live = { body: "", sources: [], steps: [], isSample: false };
 
 async function* readEvents(response: Response): AsyncGenerator<DraftEvent> {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -51,6 +55,21 @@ export function SourceList({ sources }: { sources: DraftSource[] }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** The tool calls the AI made, so the agent can see how the draft was built. */
+export function StepList({ steps }: { steps: DraftStep[] }) {
+  if (steps.length === 0) return null;
+  return (
+    <details className="text-sm" open>
+      <summary className="cursor-pointer font-medium">AI steps ({steps.length})</summary>
+      <ol className="mt-1 list-decimal pl-5 text-muted" aria-label="AI steps">
+        {steps.map((step, i) => (
+          <li key={i}>{step.summary}</li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -91,21 +110,16 @@ export function DraftPanel({
 
   async function generate() {
     setStreaming(true);
-    setLive({ body: "", sources: [], isSample: false });
+    setLive(EMPTY);
     try {
       const response = await fetch(`/api/agent/tickets/${ticketId}/draft`, { method: "POST" });
       if (!response.ok || !response.body) {
-        setLive({
-          body: "",
-          sources: [],
-          isSample: false,
-          error: "The draft could not be created.",
-        });
+        setLive({ ...EMPTY, error: "The draft could not be created." });
         return;
       }
       for await (const event of readEvents(response)) {
         setLive((current) => {
-          const state = current ?? { body: "", sources: [], isSample: false };
+          const state = current ?? EMPTY;
           switch (event.type) {
             case "meta":
               return {
@@ -116,6 +130,10 @@ export function DraftPanel({
               };
             case "text":
               return { ...state, body: state.body + event.delta };
+            case "step":
+              return { ...state, steps: [...state.steps, event.step], sources: event.sources };
+            case "reset":
+              return { ...state, body: "" };
             case "fallback":
               return { ...state, body: "", isSample: true, notice: event.notice };
             case "done":
@@ -130,7 +148,7 @@ export function DraftPanel({
       }
     } catch {
       setLive((s) => ({
-        ...(s ?? { body: "", sources: [], isSample: false }),
+        ...(s ?? EMPTY),
         error: "The connection was lost.",
       }));
     } finally {
@@ -181,6 +199,7 @@ export function DraftPanel({
           {live.incomplete && (
             <Notice tone="warning">The AI stopped early. Check the draft carefully.</Notice>
           )}
+          <StepList steps={live.steps} />
           <SourceList sources={live.sources} />
         </div>
       ) : draft ? (
@@ -194,6 +213,7 @@ export function DraftPanel({
           >
             {draft.body}
           </div>
+          <StepList steps={draft.steps} />
           <SourceList sources={draft.sources} />
           {children}
         </div>

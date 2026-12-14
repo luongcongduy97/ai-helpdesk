@@ -86,6 +86,7 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
             id: draft.id,
             body: draft.body,
             sources: draft.sources,
+            steps: draft.steps,
             isSample: draft.isSample,
             noSource: draft.model === "none",
           }

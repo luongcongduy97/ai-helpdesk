@@ -243,6 +243,9 @@ export const articleChunks = pgTable(
   ],
 );
 
+/** One tool call the AI made while writing a draft, shown to the agent. */
+export type DraftStep = { tool: string; input: Record<string, unknown>; summary: string };
+
 /** A source the draft was based on, shown to the agent as [S1], [S2], ... */
 export type DraftSource = { ref: string; articleId: string; chunkId: string; title: string };
 
@@ -259,6 +262,7 @@ export const aiDrafts = pgTable(
       .references(() => tickets.id, { onDelete: "cascade" }),
     body: text("body").notNull(),
     sources: jsonb("sources").$type<DraftSource[]>().default([]).notNull(),
+    steps: jsonb("steps").$type<DraftStep[]>().default([]).notNull(),
     status: draftStatusEnum("status").default("pending").notNull(),
     /** True when the text came from the sample (mock) model, not a real AI. */
     isSample: boolean("is_sample").default(false).notNull(),
