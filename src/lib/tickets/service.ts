@@ -1,9 +1,9 @@
-import { desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { tickets } from "@/db/schema";
+import { messages, tickets, users } from "@/db/schema";
 import { type Actor, assertRole } from "../actor";
-import { newTicketSchema } from "./validation";
+import { newTicketSchema, ticketIdSchema } from "./validation";
 
 export type FieldErrors<K extends string> = Partial<Record<K, string[]>>;
 
@@ -43,4 +43,51 @@ export async function listCustomerTickets(db: Db, actor: Actor) {
     .from(tickets)
     .where(eq(tickets.customerId, actor.id))
     .orderBy(desc(tickets.createdAt));
+}
+
+export type ConversationMessage = {
+  id: string;
+  body: string;
+  createdAt: Date;
+  authorName: string;
+  authorRole: "customer" | "agent";
+};
+
+async function loadMessages(db: Db, ticketId: string): Promise<ConversationMessage[]> {
+  return db
+    .select({
+      id: messages.id,
+      body: messages.body,
+      createdAt: messages.createdAt,
+      authorName: users.name,
+      authorRole: users.role,
+    })
+    .from(messages)
+    .innerJoin(users, eq(users.id, messages.authorId))
+    .where(eq(messages.ticketId, ticketId))
+    .orderBy(asc(messages.createdAt));
+}
+
+/**
+ * One ticket of the acting customer with its conversation, or null when the
+ * id is malformed, does not exist, or belongs to someone else. The caller
+ * shows "not found" in all three cases, so other customers' tickets are not
+ * even confirmed to exist.
+ */
+export async function getCustomerTicket(db: Db, actor: Actor, ticketId: string) {
+  assertRole(actor, "customer");
+  if (!ticketIdSchema.safeParse(ticketId).success) return null;
+  const [ticket] = await db
+    .select({
+      id: tickets.id,
+      subject: tickets.subject,
+      body: tickets.body,
+      status: tickets.status,
+      category: tickets.category,
+      createdAt: tickets.createdAt,
+    })
+    .from(tickets)
+    .where(and(eq(tickets.id, ticketId), eq(tickets.customerId, actor.id)));
+  if (!ticket) return null;
+  return { ...ticket, messages: await loadMessages(db, ticket.id) };
 }

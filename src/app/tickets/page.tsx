@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryBadge, StatusBadge } from "@/components/badges";
-import { EmptyState, Notice, PageHeader } from "@/components/ui";
+import { EmptyState, PageHeader } from "@/components/ui";
 import { getDb } from "@/db";
 import { currentActorWithRole } from "@/lib/current-actor";
 import { formatDateTime } from "@/lib/format";
@@ -9,9 +9,8 @@ import { listCustomerTickets } from "@/lib/tickets/service";
 
 export const metadata: Metadata = { title: "My tickets" };
 
-export default async function TicketsPage({ searchParams }: PageProps<"/tickets">) {
+export default async function TicketsPage() {
   const actor = await currentActorWithRole("customer", "/tickets");
-  const { created } = await searchParams;
   const tickets = await listCustomerTickets(getDb(), actor);
 
   return (
@@ -24,9 +23,6 @@ export default async function TicketsPage({ searchParams }: PageProps<"/tickets"
           </Link>
         }
       />
-      {created === "1" && (
-        <Notice tone="success">Your request was sent. A support agent will reply here.</Notice>
-      )}
       {tickets.length === 0 ? (
         <EmptyState
           title="No tickets yet"
@@ -46,9 +42,13 @@ export default async function TicketsPage({ searchParams }: PageProps<"/tickets"
               className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="truncate font-medium" data-testid="ticket-subject">
+                <Link
+                  href={`/tickets/${ticket.id}`}
+                  className="truncate font-medium"
+                  data-testid="ticket-subject"
+                >
                   {ticket.subject}
-                </span>
+                </Link>
                 <span className="text-xs text-muted">Sent {formatDateTime(ticket.createdAt)}</span>
               </div>
               <div className="flex flex-wrap gap-2">

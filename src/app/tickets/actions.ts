@@ -25,5 +25,5 @@ export async function createTicketAction(
     };
   }
   revalidatePath("/tickets");
-  redirect("/tickets?created=1");
+  redirect(`/tickets/${result.ticketId}?created=1`);
 }

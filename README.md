@@ -27,7 +27,7 @@ Open http://localhost:3000.
 
 ## Features
 
-- **Customers** create support tickets (subject up to 200 characters, description up to 2,000; validated with Zod on the server and by database constraints) and see their tickets with status and category.
+- **Customers** create support tickets (subject up to 200 characters, description up to 2,000; validated with Zod on the server and by database constraints), see their tickets with status and category, and open a ticket to read the conversation. A customer can only ever see their own tickets: someone else's ticket id returns "not found".
 
 ## Demo accounts
 
