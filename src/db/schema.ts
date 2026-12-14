@@ -18,6 +18,8 @@ import {
 /** Longest text a customer (or anyone) may submit in one field. */
 export const MAX_INPUT_LENGTH = 2000;
 export const MAX_SUBJECT_LENGTH = 200;
+/** Help articles are written by agents, not customers, so they may be longer. */
+export const MAX_ARTICLE_LENGTH = 8000;
 
 export const ROLES = ["customer", "agent"] as const;
 export const CATEGORIES = ["billing", "bug", "feature_request", "account", "other"] as const;
@@ -166,6 +168,32 @@ export const messages = pgTable(
     check(
       "messages_body_length",
       sql`char_length(btrim(${table.body})) between 1 and ${sql.raw(String(MAX_INPUT_LENGTH))}`,
+    ),
+  ],
+);
+
+export const articles = pgTable(
+  "articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("articles_updated_at_idx").on(table.updatedAt),
+    check(
+      "articles_title_length",
+      sql`char_length(btrim(${table.title})) between 1 and ${sql.raw(String(MAX_SUBJECT_LENGTH))}`,
+    ),
+    check(
+      "articles_body_length",
+      sql`char_length(btrim(${table.body})) between 1 and ${sql.raw(String(MAX_ARTICLE_LENGTH))}`,
     ),
   ],
 );

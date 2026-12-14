@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { messages, tickets, users } from "@/db/schema";
+import { articles, messages, tickets, users } from "@/db/schema";
+import { SEED_ARTICLES } from "@/db/seed-articles";
 import { seed } from "@/db/seed";
 import { DEMO_AGENT_EMAIL, DEMO_CUSTOMER_EMAIL, SEED_TICKETS, SEED_USERS } from "@/db/seed-data";
 import { createAuth } from "@/lib/auth-config";
@@ -35,10 +36,20 @@ describe("seed", () => {
     expect(await testDb().select().from(messages)).toHaveLength(replyCount);
   });
 
+  it("creates about 15 fake help articles written by the demo agent", async () => {
+    const result = await seed(testDb(), auth, demoPassword);
+    expect(result.articlesCreated).toBe(SEED_ARTICLES.length);
+    expect(SEED_ARTICLES.length).toBeGreaterThanOrEqual(15);
+    const [agent] = await testDb().select().from(users).where(eq(users.email, DEMO_AGENT_EMAIL));
+    const rows = await testDb().select().from(articles);
+    expect(rows.every((a) => a.authorId === agent.id)).toBe(true);
+  });
+
   it("can run twice without duplicating anything", async () => {
     await seed(testDb(), auth, demoPassword);
     const second = await seed(testDb(), auth, demoPassword);
-    expect(second).toEqual({ usersCreated: 0, ticketsCreated: 0 });
+    expect(second).toEqual({ usersCreated: 0, ticketsCreated: 0, articlesCreated: 0 });
+    expect(await testDb().select().from(articles)).toHaveLength(SEED_ARTICLES.length);
     expect(await testDb().select().from(users)).toHaveLength(SEED_USERS.length);
     expect(await testDb().select().from(tickets)).toHaveLength(SEED_TICKETS.length);
   });

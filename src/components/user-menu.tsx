@@ -17,7 +17,10 @@ export async function UserMenu() {
   return (
     <nav aria-label="Account" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
       {user.role === "agent" ? (
-        <Link href="/agent">Queue</Link>
+        <>
+          <Link href="/agent">Queue</Link>
+          <Link href="/agent/articles">Articles</Link>
+        </>
       ) : (
         <Link href="/tickets">My tickets</Link>
       )}

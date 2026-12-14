@@ -1,0 +1,61 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getDb } from "@/db";
+import { createArticle, deleteArticle, updateArticle } from "@/lib/articles/service";
+import { currentActorWithRole } from "@/lib/current-actor";
+
+export type ArticleFormState = {
+  error?: string;
+  fieldErrors?: Partial<Record<"title" | "body", string[]>>;
+  values?: { title: string; body: string };
+};
+
+function readForm(formData: FormData) {
+  return { title: formData.get("title"), body: formData.get("body") };
+}
+
+function failed(
+  input: { title: unknown; body: unknown },
+  result: { notFound?: true; fieldErrors?: ArticleFormState["fieldErrors"] },
+): ArticleFormState {
+  return {
+    error: result.notFound ? "This article no longer exists." : undefined,
+    fieldErrors: result.fieldErrors,
+    values: { title: String(input.title ?? ""), body: String(input.body ?? "") },
+  };
+}
+
+export async function createArticleAction(
+  _prev: ArticleFormState,
+  formData: FormData,
+): Promise<ArticleFormState> {
+  const actor = await currentActorWithRole("agent", "/agent/articles/new");
+  const input = readForm(formData);
+  const result = await createArticle(getDb(), actor, input);
+  if (!result.ok) return failed(input, result);
+  revalidatePath("/agent/articles");
+  redirect(`/agent/articles/${result.articleId}?saved=1`);
+}
+
+export async function updateArticleAction(
+  articleId: string,
+  _prev: ArticleFormState,
+  formData: FormData,
+): Promise<ArticleFormState> {
+  const actor = await currentActorWithRole("agent");
+  const input = readForm(formData);
+  const result = await updateArticle(getDb(), actor, articleId, input);
+  if (!result.ok) return failed(input, result);
+  revalidatePath("/agent/articles");
+  revalidatePath(`/agent/articles/${articleId}`);
+  redirect(`/agent/articles/${articleId}?saved=1`);
+}
+
+export async function deleteArticleAction(articleId: string): Promise<void> {
+  const actor = await currentActorWithRole("agent");
+  await deleteArticle(getDb(), actor, articleId);
+  revalidatePath("/agent/articles");
+  redirect("/agent/articles?deleted=1");
+}

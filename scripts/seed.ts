@@ -10,7 +10,7 @@ async function main() {
   try {
     const result = await seed(db, createAuth(db), requireEnv("DEMO_PASSWORD"));
     console.log(
-      `Seed complete: ${result.usersCreated} users created, ${result.ticketsCreated} tickets created.`,
+      `Seed complete: ${result.usersCreated} users, ${result.ticketsCreated} tickets and ${result.articlesCreated} articles created.`,
     );
   } finally {
     await db.$client.end();

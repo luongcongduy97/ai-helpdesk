@@ -4,7 +4,7 @@ import { signInAsDemo, signUpCustomer } from "./helpers";
 test("customer sends a ticket, an agent replies, the customer sees the reply", async ({
   browser,
 }) => {
-  const subject = `Reply flow ${Date.now()}`;
+  const subject = `Reply flow ${crypto.randomUUID().slice(0, 8)}`;
 
   // 1. Customer sends a ticket.
   const customerContext = await browser.newContext();

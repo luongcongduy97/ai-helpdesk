@@ -42,6 +42,10 @@ Embeddings are always 768-dimensional (`outputDimensionality: 768`); each stored
 
 **Daily limits** protect the free Gemini quota: `AI_DAILY_LIMIT_PER_USER` (default 20) and `AI_DAILY_LIMIT_GLOBAL` (default 200) AI requests per UTC day, counted in the `ai_usage` table. A request over the limit never reaches the model; the user gets a labelled sample response instead. Sample (mock) responses are free and not counted.
 
+### Help articles
+
+Agents manage help articles at `/agent/articles` (create, edit, delete with confirmation). Articles are internal: only agents can read or change them, checked on the server in `src/lib/articles/service.ts`. The seed adds 15 fake articles about a made-up product. AI draft replies (Phase 4) are based only on these articles.
+
 ### AI features
 
 - **Classification** (`src/lib/tickets/classify.ts`): after a customer creates a ticket, the response is sent first and then (with Next.js `after()`) the AI sets the category, priority and a one-sentence summary for agents. It uses `generateText` with `Output.object` and a Zod schema, a 15-second timeout and one retry. If the call fails (daily limit, rate limit 429, timeout, or output in the wrong shape) the ticket is marked **Needs triage** and an agent classifies it by hand. A category set by an agent is never overwritten.
