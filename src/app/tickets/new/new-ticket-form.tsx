@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { TextAreaField } from "@/components/text-area-field";
+import { MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH } from "@/db/schema";
+import { createTicketAction, type NewTicketState } from "../actions";
+
+export function NewTicketForm() {
+  const [state, formAction, pending] = useActionState<NewTicketState, FormData>(
+    createTicketAction,
+    {},
+  );
+  const subjectErrors = state.fieldErrors?.subject;
+  return (
+    <form action={formAction} className="flex flex-col gap-5" noValidate>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="subject" className="text-sm font-medium">
+          Subject
+        </label>
+        <input
+          id="subject"
+          name="subject"
+          maxLength={MAX_SUBJECT_LENGTH * 2}
+          defaultValue={state.values?.subject}
+          aria-invalid={subjectErrors ? true : undefined}
+          aria-describedby={subjectErrors ? "subject-error" : undefined}
+          className="input"
+        />
+        {subjectErrors && (
+          <p id="subject-error" className="text-sm text-red-700">
+            {subjectErrors[0]}
+          </p>
+        )}
+      </div>
+      <TextAreaField
+        label="Describe your problem"
+        name="body"
+        maxLength={MAX_INPUT_LENGTH}
+        defaultValue={state.values?.body}
+        errors={state.fieldErrors?.body}
+        rows={8}
+        hint="Include what you expected and what happened instead."
+      />
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="btn-primary" disabled={pending}>
+          {pending ? "Sending…" : "Send request"}
+        </button>
+        <Link href="/tickets" className="btn-secondary">
+          Cancel
+        </Link>
+      </div>
+    </form>
+  );
+}

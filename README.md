@@ -25,6 +25,10 @@ pnpm dev
 
 Open http://localhost:3000.
 
+## Features
+
+- **Customers** create support tickets (subject up to 200 characters, description up to 2,000; validated with Zod on the server and by database constraints) and see their tickets with status and category.
+
 ## Demo accounts
 
 The home page has two one-click buttons, **Try as customer** and **Try as agent**, which sign in to shared demo accounts. All data is invented.

@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-function uniqueEmail() {
-  return `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
-}
+import { uniqueEmail } from "./helpers";
 
 test.describe("authentication and roles", () => {
   test("a signed-out visitor is redirected to sign in", async ({ page }) => {
