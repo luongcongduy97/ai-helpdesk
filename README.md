@@ -81,6 +81,31 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 | `BETTER_AUTH_SECRET` | Random secret for signing sessions: `openssl rand -base64 32` |
 | `BETTER_AUTH_URL`    | Public URL of the app, e.g. `http://localhost:3000`           |
 
+## Deploy (Neon + Vercel, free tiers)
+
+The live demo runs on a free Neon PostgreSQL database and Vercel Hobby. Neither needs a bank card. The demo is a personal, non-commercial project.
+
+1. **Neon**: create a free project and copy the _pooled_ connection string (it ends with `?sslmode=require`). pgvector is available on Neon; the first migration enables it.
+2. **Migrate and seed the hosted database from your machine.** Put the hosted values in a git-ignored file such as `.env.neon`:
+
+   ```bash
+   DATABASE_URL=postgres://...neon.tech/neondb?sslmode=require
+   DEMO_PASSWORD=choose-a-demo-password
+   BETTER_AUTH_SECRET=same-value-as-on-vercel
+   ```
+
+   Then run:
+
+   ```bash
+   ENV_FILE=.env.neon pnpm db:migrate
+   ENV_FILE=.env.neon pnpm db:seed
+   ```
+
+3. **Vercel**: import the GitHub repository (framework: Next.js; pnpm is picked up from `packageManager`) and add the environment variables below for _Production_. `BETTER_AUTH_URL` can be left empty: the app falls back to the production `*.vercel.app` address.
+4. Deploy, open the site in a private window, and try both demo buttons.
+
+Run `ENV_FILE=.env.neon pnpm db:migrate` again after pulling changes that add migrations.
+
 ## Scripts
 
 | Command          | What it does                                |
