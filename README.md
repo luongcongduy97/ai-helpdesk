@@ -40,6 +40,8 @@ All AI features go through one interface (`src/lib/ai/provider.ts`), chosen with
 
 Embeddings are always 768-dimensional (`outputDimensionality: 768`); each stored vector records the model that produced it.
 
+**Daily limits** protect the free Gemini quota: `AI_DAILY_LIMIT_PER_USER` (default 20) and `AI_DAILY_LIMIT_GLOBAL` (default 200) AI requests per UTC day, counted in the `ai_usage` table. A request over the limit never reaches the model; the user gets a labelled sample response instead. Sample (mock) responses are free and not counted.
+
 ## Demo accounts
 
 The home page has two one-click buttons, **Try as customer** and **Try as agent**, which sign in to shared demo accounts. All data is invented.
@@ -90,6 +92,8 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key from Google AI Studio (only for `gemini`)      |
 | `GEMINI_MODEL`                 | Gemini text model, e.g. `gemini-3.5-flash-lite`               |
 | `GEMINI_EMBEDDING_MODEL`       | Gemini embedding model, e.g. `gemini-embedding-2`             |
+| `AI_DAILY_LIMIT_PER_USER`      | Real AI requests per user per UTC day (default 20)            |
+| `AI_DAILY_LIMIT_GLOBAL`        | Real AI requests for the whole demo per UTC day (default 200) |
 | `BETTER_AUTH_SECRET`           | Random secret for signing sessions: `openssl rand -base64 32` |
 | `BETTER_AUTH_URL`              | Public URL of the app, e.g. `http://localhost:3000`           |
 

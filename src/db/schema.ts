@@ -1,5 +1,17 @@
 import { relations, sql } from "drizzle-orm";
-import { boolean, check, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 // The pgvector extension is enabled by the hand-written migration drizzle/0000_enable_pgvector.sql.
 
@@ -155,6 +167,23 @@ export const messages = pgTable(
       "messages_body_length",
       sql`char_length(btrim(${table.body})) between 1 and ${sql.raw(String(MAX_INPUT_LENGTH))}`,
     ),
+  ],
+);
+
+/** AI calls per user per UTC day, for the daily limits. */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    count: integer("count").default(0).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day] }),
+    index("ai_usage_day_idx").on(table.day),
+    check("ai_usage_count_non_negative", sql`${table.count} >= 0`),
   ],
 );
 
