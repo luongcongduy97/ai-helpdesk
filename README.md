@@ -116,6 +116,18 @@ Gemini's free tier answers `429 RESOURCE_EXHAUSTED` when its limits are reached.
 
 **Results: not yet measured.** No Gemini key has been configured yet. Numbers will be added here, with the model name and the date, after the first real run.
 
+## Daily demo reset
+
+Anyone can use the shared demo accounts, so the live database is returned to the seed data every day by `.github/workflows/reset-demo.yml` (03:17 UTC, or run it by hand from the Actions tab). It runs `pnpm db:reset-demo --confirm`, which:
+
+- deletes all tickets (with their messages and AI drafts), all sessions, AI usage counters and every account that is not a seed account;
+- deletes help articles that differ from the seed articles and restores the originals (unchanged articles keep their vectors, so no AI calls are needed for them);
+- runs the seed again and indexes only the restored articles.
+
+The job needs two repository secrets, `DATABASE_URL` (the hosted database) and `DEMO_PASSWORD`. Until they exist it does nothing and finishes green. Optionally add `AI_PROVIDER`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` so restored articles get Gemini vectors. GitHub pauses scheduled workflows after 60 days without commits; re-enable it in the Actions tab.
+
+Locally, `pnpm db:reset-demo --confirm` does the same to the database in `.env.local`; without `--confirm` it only explains what it would delete.
+
 ## Accessibility and screen sizes
 
 - Every page works from 360 px phones to desktop; Playwright runs all E2E tests on a desktop and a phone viewport (Pixel 7).

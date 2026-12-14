@@ -104,11 +104,16 @@ export async function indexArticle(
 export async function reembedArticles(
   db: Db,
   provider: AiProvider,
-  options: { all?: boolean } = {},
+  options: { all?: boolean; missingOnly?: boolean } = {},
 ): Promise<{ articles: number; embedded: number; failed: number }> {
   const all = await db.select({ id: articles.id }).from(articles).orderBy(asc(articles.createdAt));
   let ids = all.map((a) => a.id);
-  if (!options.all) {
+  if (options.missingOnly) {
+    // Only articles with no chunks at all; vectors of another model are left alone.
+    const withChunks = await db.selectDistinct({ id: articleChunks.articleId }).from(articleChunks);
+    const indexed = new Set(withChunks.map((r) => r.id));
+    ids = ids.filter((id) => !indexed.has(id));
+  } else if (!options.all) {
     const stale = await db
       .selectDistinct({ id: articleChunks.articleId })
       .from(articleChunks)

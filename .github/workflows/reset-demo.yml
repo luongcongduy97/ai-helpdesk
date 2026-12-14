@@ -1,0 +1,54 @@
+name: Reset demo data
+
+# Returns the live demo database to the seed data once a day, so visitors
+# always find the same sample tickets and articles. Free on public repositories.
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Repository secrets (Settings → Secrets and variables → Actions).
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      # Optional: the same AI settings as the hosting, so restored articles get
+      # the same kind of vectors. Without them, restored articles use sample vectors
+      # until `pnpm db:reembed` runs.
+      AI_PROVIDER: ${{ secrets.AI_PROVIDER || 'mock' }}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      GEMINI_EMBEDDING_MODEL: ${{ secrets.GEMINI_EMBEDDING_MODEL }}
+    steps:
+      - name: Skip when the demo database is not configured
+        if: ${{ env.DATABASE_URL == '' || env.DEMO_PASSWORD == '' }}
+        run: echo "::notice::DATABASE_URL or DEMO_PASSWORD secret is not set; nothing to reset."
+
+      - uses: actions/checkout@v7
+        if: ${{ env.DATABASE_URL != '' && env.DEMO_PASSWORD != '' }}
+
+      - uses: pnpm/action-setup@v6
+        if: ${{ env.DATABASE_URL != '' && env.DEMO_PASSWORD != '' }}
+
+      - uses: actions/setup-node@v7
+        if: ${{ env.DATABASE_URL != '' && env.DEMO_PASSWORD != '' }}
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        if: ${{ env.DATABASE_URL != '' && env.DEMO_PASSWORD != '' }}
+
+      - name: Reset demo data
+        if: ${{ env.DATABASE_URL != '' && env.DEMO_PASSWORD != '' }}
+        run: pnpm db:reset-demo --confirm
