@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded runs on pull requests only; every commit on main gets a full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
@@ -37,6 +38,9 @@ jobs:
       DATABASE_URL: postgres://helpdesk:helpdesk@localhost:5432/helpdesk
       TEST_DATABASE_URL: postgres://helpdesk:helpdesk@localhost:5432/helpdesk_test
       AI_PROVIDER: mock
+      # CI-only value for a throwaway database; not used anywhere else.
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-in-any-real-deployment
+      BETTER_AUTH_URL: http://localhost:3100
       NEXT_TELEMETRY_DISABLED: 1
 
     steps:

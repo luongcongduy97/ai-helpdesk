@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import { Suspense } from "react";
+import { UserMenu } from "@/components/user-menu";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,14 +16,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Helpdesk",
+  title: { default: "AI Helpdesk", template: "%s · AI Helpdesk" },
   description: "AI-assisted support desk demo: AI drafts, humans approve.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <header className="border-b border-border">
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
+            <Link href="/" className="font-semibold text-foreground no-underline">
+              AI Helpdesk
+            </Link>
+            <Suspense fallback={<span className="text-sm text-muted">…</span>}>
+              <UserMenu />
+            </Suspense>
+          </div>
+        </header>
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8">{children}</main>
+        <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted">
+          Demo project with fake data. Do not enter real personal data.
+        </footer>
+      </body>
     </html>
   );
 }

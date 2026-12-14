@@ -24,6 +24,12 @@ pnpm dev
 
 Open http://localhost:3000.
 
+## Accounts and roles
+
+- Sign up and sign in with email and password ([Better Auth](https://www.better-auth.com/)). New accounts are always `customer`s; the role is stored on the server and can never be set from a form.
+- Two roles: `customer` (the `/tickets` area) and `agent` (the `/agent` area). Every page and server action checks the session and role on the server. Signed-out visitors are redirected to `/sign-in` and sent back afterwards; a signed-in user with the wrong role gets a 403 page.
+- Demo accounts (`is_demo`) cannot change their email, password or profile.
+
 ## Database
 
 - Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
@@ -37,6 +43,18 @@ Open http://localhost:3000.
 | `pnpm db:generate` | Generate a migration from `src/db/schema.ts`        |
 | `pnpm db:migrate`  | Apply migrations to `DATABASE_URL`                  |
 | `pnpm db:studio`   | Open Drizzle Studio                                 |
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`. Never commit `.env.local`.
+
+| Variable             | Purpose                                                       |
+| -------------------- | ------------------------------------------------------------- |
+| `DATABASE_URL`       | PostgreSQL connection string (local Docker by default)        |
+| `TEST_DATABASE_URL`  | Database for integration tests (wiped by the tests)           |
+| `AI_PROVIDER`        | `mock` or `gemini`                                            |
+| `BETTER_AUTH_SECRET` | Random secret for signing sessions: `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`    | Public URL of the app, e.g. `http://localhost:3000`           |
 
 ## Scripts
 

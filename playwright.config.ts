@@ -27,5 +27,6 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 120_000,
+    env: { BETTER_AUTH_URL: baseURL },
   },
 });
