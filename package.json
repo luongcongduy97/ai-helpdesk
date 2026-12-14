@@ -21,7 +21,8 @@
     "check:secrets": "bash scripts/check-secrets.sh",
     "db:seed": "tsx scripts/seed.ts",
     "db:reembed": "tsx scripts/reembed.ts",
-    "screenshots": "playwright test --config playwright.screenshots.config.ts"
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",

@@ -1,0 +1,359 @@
+{
+  "description": "Fake, hand-labelled support tickets for measuring classification. Written for this demo; no real customer data.",
+  "tickets": [
+    {
+      "id": "b01",
+      "subject": "Charged twice this month",
+      "body": "My card shows two charges for the Team plan on the same day. Please refund one.",
+      "category": "billing",
+      "priority": "high"
+    },
+    {
+      "id": "b02",
+      "subject": "Need a copy of last invoice",
+      "body": "Where can I download the invoice for October? Our accountant needs it.",
+      "category": "billing",
+      "priority": "low"
+    },
+    {
+      "id": "b03",
+      "subject": "Switch to annual billing",
+      "body": "How do I move from monthly to yearly payments, and is there a discount?",
+      "category": "billing",
+      "priority": "low"
+    },
+    {
+      "id": "b04",
+      "subject": "Payment failed but card is fine",
+      "body": "I got a notice that the payment failed, but the card works everywhere else. Will my workspace stop working?",
+      "category": "billing",
+      "priority": "medium"
+    },
+    {
+      "id": "b05",
+      "subject": "Refund after cancelling",
+      "body": "I cancelled yesterday but was still charged for the next month. Can I get that money back?",
+      "category": "billing",
+      "priority": "high"
+    },
+    {
+      "id": "b06",
+      "subject": "Add our tax number",
+      "body": "Please put our company VAT number on future invoices.",
+      "category": "billing",
+      "priority": "low"
+    },
+    {
+      "id": "b07",
+      "subject": "Price went up without notice",
+      "body": "This month we paid more than before. Did the price of the Business plan change?",
+      "category": "billing",
+      "priority": "medium"
+    },
+    {
+      "id": "b08",
+      "subject": "Downgrade to Free",
+      "body": "We want to go back to the Free plan at the end of the period. What happens to our data?",
+      "category": "billing",
+      "priority": "low"
+    },
+    {
+      "id": "b09",
+      "subject": "Unknown charge on statement",
+      "body": "There is a charge from you that I do not recognise. I never signed up for a paid plan.",
+      "category": "billing",
+      "priority": "high"
+    },
+    {
+      "id": "b10",
+      "subject": "Change billing email",
+      "body": "Receipts go to a colleague who left. How do we send them to finance instead?",
+      "category": "billing",
+      "priority": "medium"
+    },
+
+    {
+      "id": "g01",
+      "subject": "Export button does nothing",
+      "body": "When I click Export to CSV nothing happens. No file, no error. Chrome on Windows.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g02",
+      "subject": "App crashes on open",
+      "body": "Since the update the mobile app closes immediately when I open it. I cannot work at all.",
+      "category": "bug",
+      "priority": "high"
+    },
+    {
+      "id": "g03",
+      "subject": "Due dates show the wrong day",
+      "body": "Tasks due on Friday show Thursday in the list view. The detail page is correct.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g04",
+      "subject": "Changes not syncing",
+      "body": "Edits on my laptop do not appear on my phone even after an hour. Both are online.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g05",
+      "subject": "Lost all tasks after update",
+      "body": "After the update our whole project is empty. Hundreds of tasks are gone. Please help urgently.",
+      "category": "bug",
+      "priority": "high"
+    },
+    {
+      "id": "g06",
+      "subject": "Typo on settings page",
+      "body": "The settings page says 'Notifcations'. Small thing, just letting you know.",
+      "category": "bug",
+      "priority": "low"
+    },
+    {
+      "id": "g07",
+      "subject": "Drag and drop broken in Safari",
+      "body": "I cannot drag cards between columns in Safari 18. It works in Chrome.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g08",
+      "subject": "Error 500 when uploading",
+      "body": "Uploading a 2 MB image to a task gives 'Something went wrong (500)'.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g09",
+      "subject": "Search returns nothing",
+      "body": "Search finds no results even for task titles I can see on the screen.",
+      "category": "bug",
+      "priority": "medium"
+    },
+    {
+      "id": "g10",
+      "subject": "Very slow board",
+      "body": "Our board takes about 30 seconds to load since Monday. It used to be instant.",
+      "category": "bug",
+      "priority": "medium"
+    },
+
+    {
+      "id": "f01",
+      "subject": "Dark mode please",
+      "body": "Would love a dark theme for working late. Any plans?",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f02",
+      "subject": "Calendar sync",
+      "body": "It would be great if due dates appeared in my calendar automatically.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f03",
+      "subject": "Recurring tasks",
+      "body": "Could you add tasks that repeat every week? We create the same tasks by hand now.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f04",
+      "subject": "Export to PDF",
+      "body": "Suggestion: let us export a project report as PDF for our clients.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f05",
+      "subject": "More than 3 members on Free",
+      "body": "We are a club of 5 volunteers. Could the Free plan allow 5 members?",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f06",
+      "subject": "Keyboard shortcuts",
+      "body": "Please add shortcuts for creating a task and moving between columns.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f07",
+      "subject": "Time tracking",
+      "body": "We need to record how long each task takes. Is this on your roadmap? It is the main thing missing for us.",
+      "category": "feature_request",
+      "priority": "medium"
+    },
+    {
+      "id": "f08",
+      "subject": "API access",
+      "body": "Do you plan a public API? We would like to create tasks from our own system.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f09",
+      "subject": "Custom fields",
+      "body": "Wish list: custom fields on tasks, like a cost or a client name.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+    {
+      "id": "f10",
+      "subject": "Bigger file attachments",
+      "body": "Would it be possible to raise the attachment limit? Our design files are large.",
+      "category": "feature_request",
+      "priority": "low"
+    },
+
+    {
+      "id": "a01",
+      "subject": "Cannot log in",
+      "body": "It says my password is wrong but I am sure it is right. I am locked out before a client meeting.",
+      "category": "account",
+      "priority": "high"
+    },
+    {
+      "id": "a02",
+      "subject": "Reset link expired",
+      "body": "The password reset link says it has expired. I clicked it right away.",
+      "category": "account",
+      "priority": "medium"
+    },
+    {
+      "id": "a03",
+      "subject": "Change my email",
+      "body": "I have a new work email. How do I change the address on my account?",
+      "category": "account",
+      "priority": "low"
+    },
+    {
+      "id": "a04",
+      "subject": "Invite not received",
+      "body": "I invited two teammates but they never got the email. Checked spam too.",
+      "category": "account",
+      "priority": "medium"
+    },
+    {
+      "id": "a05",
+      "subject": "Remove a former employee",
+      "body": "Someone left the company and still has access. How do I remove them now?",
+      "category": "account",
+      "priority": "high"
+    },
+    {
+      "id": "a06",
+      "subject": "Lost my phone, 2FA",
+      "body": "I lost my phone and cannot get the two-step code. I do not have backup codes.",
+      "category": "account",
+      "priority": "high"
+    },
+    {
+      "id": "a07",
+      "subject": "Turn on two-step verification",
+      "body": "Where do I turn on two-step verification for my account?",
+      "category": "account",
+      "priority": "low"
+    },
+    {
+      "id": "a08",
+      "subject": "SSO sign in",
+      "body": "Our company uses single sign-on. How do we set it up for our workspace?",
+      "category": "account",
+      "priority": "medium"
+    },
+    {
+      "id": "a09",
+      "subject": "Delete my account",
+      "body": "Please tell me how to delete my account and all my data.",
+      "category": "account",
+      "priority": "medium"
+    },
+    {
+      "id": "a10",
+      "subject": "Make a teammate admin",
+      "body": "How do I give another member admin rights in our workspace?",
+      "category": "account",
+      "priority": "low"
+    },
+
+    {
+      "id": "o01",
+      "subject": "Support hours",
+      "body": "What are your support hours? We are in a different time zone.",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o02",
+      "subject": "Thank you",
+      "body": "Just wanted to say the new board view is great. Thanks to the team!",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o03",
+      "subject": "Data location",
+      "body": "In which country is our data stored? Our legal team asks.",
+      "category": "other",
+      "priority": "medium"
+    },
+    {
+      "id": "o04",
+      "subject": "Partnership",
+      "body": "We run a training company and would like to talk about a partnership.",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o05",
+      "subject": "Discount for non-profits",
+      "body": "Do you have special terms for charities?",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o06",
+      "subject": "Accessibility statement",
+      "body": "Do you publish an accessibility statement for the web app?",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o07",
+      "subject": "Job opening",
+      "body": "Are you hiring support staff? I would like to apply.",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o08",
+      "subject": "Security questionnaire",
+      "body": "Our IT department needs you to fill in a security questionnaire before we buy. Who should we send it to?",
+      "category": "other",
+      "priority": "medium"
+    },
+    {
+      "id": "o09",
+      "subject": "Training session",
+      "body": "Can someone give our team a short online introduction to the app?",
+      "category": "other",
+      "priority": "low"
+    },
+    {
+      "id": "o10",
+      "subject": "Status page",
+      "body": "Is there a page where we can see if the service is down?",
+      "category": "other",
+      "priority": "low"
+    }
+  ]
+}

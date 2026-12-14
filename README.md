@@ -106,6 +106,12 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 - One shared layout (header with account menu, footer with the fake-data notice), responsive from phone to desktop.
 - Shared states in `src/components/ui.tsx`: page header, empty state, loading state (`loading.tsx` per area), notices. `error.tsx` shows a generic message with a reference id and a "Try again" button, never error details; `not-found.tsx` and `forbidden.tsx` cover 404 and 403.
 
+## Measuring quality
+
+`eval/dataset.json` holds 50 fake support tickets written for this project, labelled by hand with a category (10 per category) and a priority. `pnpm eval` sends each one to the configured Gemini model with the same prompt and schema as the app, waits between requests to stay inside the free quota (`--delay`, default 6 s; one retry after a 429), prints overall and per-category accuracy, priority accuracy and median latency, and saves the full results in `eval/results/`. It does not run in CI and needs a key. `pnpm eval --mock` checks the pipeline with the sample model; its numbers say nothing about AI quality and are not saved to git.
+
+**Results: not yet measured.** No Gemini key has been configured yet. Numbers will be added here, with the model name and the date, after the first real run.
+
 ## Security
 
 What the app does:
@@ -189,16 +195,17 @@ Run `ENV_FILE=.env.neon pnpm db:migrate` again after pulling changes that add mi
 
 ## Scripts
 
-| Command            | What it does                                               |
-| ------------------ | ---------------------------------------------------------- |
-| `pnpm dev`         | Start the development server                               |
-| `pnpm build`       | Production build                                           |
-| `pnpm lint`        | ESLint                                                     |
-| `pnpm typecheck`   | Generate route types and run `tsc --noEmit`                |
-| `pnpm test`        | Unit and integration tests (Vitest)                        |
-| `pnpm test:e2e`    | End-to-end tests (Playwright)                              |
-| `pnpm screenshots` | Regenerate the README screenshots in `public/screenshots/` |
-| `pnpm format`      | Format with Prettier                                       |
+| Command            | What it does                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Start the development server                                                                 |
+| `pnpm build`       | Production build                                                                             |
+| `pnpm lint`        | ESLint                                                                                       |
+| `pnpm typecheck`   | Generate route types and run `tsc --noEmit`                                                  |
+| `pnpm test`        | Unit and integration tests (Vitest)                                                          |
+| `pnpm test:e2e`    | End-to-end tests (Playwright)                                                                |
+| `pnpm eval`        | Measure classification accuracy on `eval/dataset.json` (real Gemini; `--mock` for a dry run) |
+| `pnpm screenshots` | Regenerate the README screenshots in `public/screenshots/`                                   |
+| `pnpm format`      | Format with Prettier                                                                         |
 
 ## End-to-end tests
 

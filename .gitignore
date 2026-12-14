@@ -51,3 +51,6 @@ next-env.d.ts
 
 # private local files: plan, progress, study notes, portfolio drafts
 /docs/
+
+# Eval runs with the sample model are only pipeline checks
+/eval/results/*mock*
