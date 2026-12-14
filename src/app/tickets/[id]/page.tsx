@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CategoryBadge, StatusBadge } from "@/components/badges";
 import { Conversation } from "@/components/conversation";
+import { ReplyForm } from "@/components/reply-form";
 import { Notice } from "@/components/ui";
 import { getDb } from "@/db";
 import { currentActorWithRole } from "@/lib/current-actor";
 import { getCustomerTicket } from "@/lib/tickets/service";
+import { customerReplyAction } from "../reply-action";
 
 export const metadata: Metadata = { title: "Ticket" };
 
@@ -43,6 +45,17 @@ export default async function CustomerTicketPage({
       {ticket.messages.length === 0 && ticket.status !== "closed" && (
         <p className="text-sm text-muted">No reply yet. You will see the answer here.</p>
       )}
+      <section aria-labelledby="follow-up-title" className="flex flex-col gap-3">
+        <h2 id="follow-up-title" className="text-lg font-semibold">
+          Add a message
+        </h2>
+        <ReplyForm
+          action={customerReplyAction.bind(null, ticket.id)}
+          label="Your message"
+          submitLabel="Send message"
+          hint="Do not enter real personal data."
+        />
+      </section>
     </article>
   );
 }

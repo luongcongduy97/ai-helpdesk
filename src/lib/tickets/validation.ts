@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { CATEGORIES, MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH, STATUSES } from "@/db/schema";
+import {
+  CATEGORIES,
+  MAX_INPUT_LENGTH,
+  MAX_SUBJECT_LENGTH,
+  PRIORITIES,
+  STATUSES,
+} from "@/db/schema";
 
 export const newTicketSchema = z.object({
   subject: z
@@ -39,3 +45,20 @@ export function parseQueueFilters(
     category: first(params.category) || undefined,
   });
 }
+
+export const replySchema = z.object({
+  body: z
+    .string("Write a reply.")
+    .trim()
+    .min(1, "Write a reply.")
+    .max(MAX_INPUT_LENGTH, `Use at most ${MAX_INPUT_LENGTH.toLocaleString("en-US")} characters.`),
+});
+
+/** Fields an agent may change by hand. Empty strings mean "no value" for category and priority. */
+export const ticketUpdateSchema = z.object({
+  status: z.enum(STATUSES),
+  category: z.preprocess((v) => (v === "" ? null : v), z.enum(CATEGORIES).nullable()),
+  priority: z.preprocess((v) => (v === "" ? null : v), z.enum(PRIORITIES).nullable()),
+});
+
+export type TicketUpdate = z.infer<typeof ticketUpdateSchema>;

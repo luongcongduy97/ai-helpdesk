@@ -29,6 +29,7 @@ Open http://localhost:3000.
 
 - **Customers** create support tickets (subject up to 200 characters, description up to 2,000; validated with Zod on the server and by database constraints), see their tickets with status and category, and open a ticket to read the conversation. A customer can only ever see their own tickets: someone else's ticket id returns "not found".
 - **Agents** work from a queue at `/agent` with every ticket, filtered by status and category (including "Unclassified"). Filters live in the URL, so a filtered view can be bookmarked; unknown values are ignored.
+- **Agents** open a ticket at `/agent/tickets/[id]`, reply by hand (the ticket becomes _Answered_) and set status, category and priority. Customers see replies from the "Support team" and can add follow-up messages, which re-open the ticket.
 
 ## Demo accounts
 

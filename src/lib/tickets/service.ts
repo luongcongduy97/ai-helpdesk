@@ -3,7 +3,13 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { messages, tickets, users } from "@/db/schema";
 import { type Actor, assertRole } from "../actor";
-import { newTicketSchema, type QueueFilters, ticketIdSchema } from "./validation";
+import {
+  newTicketSchema,
+  type QueueFilters,
+  replySchema,
+  ticketIdSchema,
+  ticketUpdateSchema,
+} from "./validation";
 
 export type FieldErrors<K extends string> = Partial<Record<K, string[]>>;
 
@@ -115,4 +121,101 @@ export async function listQueue(db: Db, actor: Actor, filters: QueueFilters = {}
     .innerJoin(users, eq(users.id, tickets.customerId))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(tickets.createdAt));
+}
+
+/** One ticket with its customer and conversation, for agents. Null for malformed or unknown ids. */
+export async function getAgentTicket(db: Db, actor: Actor, ticketId: string) {
+  assertRole(actor, "agent");
+  if (!ticketIdSchema.safeParse(ticketId).success) return null;
+  const [ticket] = await db
+    .select({
+      id: tickets.id,
+      subject: tickets.subject,
+      body: tickets.body,
+      status: tickets.status,
+      category: tickets.category,
+      priority: tickets.priority,
+      summary: tickets.summary,
+      needsTriage: tickets.needsTriage,
+      createdAt: tickets.createdAt,
+      customerId: tickets.customerId,
+      customerName: users.name,
+    })
+    .from(tickets)
+    .innerJoin(users, eq(users.id, tickets.customerId))
+    .where(eq(tickets.id, ticketId));
+  if (!ticket) return null;
+  return { ...ticket, messages: await loadMessages(db, ticket.id) };
+}
+
+export type MutationResult<K extends string> =
+  { ok: true } | { ok: false; notFound?: true; fieldErrors?: FieldErrors<K> };
+
+/** An agent answers a ticket by hand. The ticket becomes "answered". */
+export async function addAgentReply(
+  db: Db,
+  actor: Actor,
+  ticketId: string,
+  input: unknown,
+): Promise<MutationResult<"body">> {
+  assertRole(actor, "agent");
+  if (!ticketIdSchema.safeParse(ticketId).success) return { ok: false, notFound: true };
+  const parsed = replySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+
+  return db.transaction(async (tx) => {
+    const updated = await tx
+      .update(tickets)
+      .set({ status: "answered" })
+      .where(eq(tickets.id, ticketId))
+      .returning({ id: tickets.id });
+    if (updated.length === 0) return { ok: false, notFound: true } as const;
+    await tx.insert(messages).values({ ticketId, authorId: actor.id, body: parsed.data.body });
+    return { ok: true } as const;
+  });
+}
+
+/** A customer adds a follow-up to their own ticket. The ticket goes back to "open". */
+export async function addCustomerReply(
+  db: Db,
+  actor: Actor,
+  ticketId: string,
+  input: unknown,
+): Promise<MutationResult<"body">> {
+  assertRole(actor, "customer");
+  if (!ticketIdSchema.safeParse(ticketId).success) return { ok: false, notFound: true };
+  const parsed = replySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+
+  return db.transaction(async (tx) => {
+    const updated = await tx
+      .update(tickets)
+      .set({ status: "open" })
+      .where(and(eq(tickets.id, ticketId), eq(tickets.customerId, actor.id)))
+      .returning({ id: tickets.id });
+    if (updated.length === 0) return { ok: false, notFound: true } as const;
+    await tx.insert(messages).values({ ticketId, authorId: actor.id, body: parsed.data.body });
+    return { ok: true } as const;
+  });
+}
+
+/** An agent sets status, category and priority by hand. A manual category clears "needs triage". */
+export async function updateTicketFields(
+  db: Db,
+  actor: Actor,
+  ticketId: string,
+  input: unknown,
+): Promise<MutationResult<"status" | "category" | "priority">> {
+  assertRole(actor, "agent");
+  if (!ticketIdSchema.safeParse(ticketId).success) return { ok: false, notFound: true };
+  const parsed = ticketUpdateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+
+  const { status, category, priority } = parsed.data;
+  const updated = await db
+    .update(tickets)
+    .set({ status, category, priority, ...(category ? { needsTriage: false } : {}) })
+    .where(eq(tickets.id, ticketId))
+    .returning({ id: tickets.id });
+  return updated.length === 0 ? { ok: false, notFound: true } : { ok: true };
 }
