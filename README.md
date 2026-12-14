@@ -44,6 +44,11 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 - Two roles: `customer` (the `/tickets` area) and `agent` (the `/agent` area). Every page and server action checks the session and role on the server. Signed-out visitors are redirected to `/sign-in` and sent back afterwards; a signed-in user with the wrong role gets a 403 page.
 - Demo accounts (`is_demo`) cannot change their email, password or profile.
 
+## Interface
+
+- One shared layout (header with account menu, footer with the fake-data notice), responsive from phone to desktop.
+- Shared states in `src/components/ui.tsx`: page header, empty state, loading state (`loading.tsx` per area), notices. `error.tsx` shows a generic message with a reference id and a "Try again" button, never error details; `not-found.tsx` and `forbidden.tsx` cover 404 and 403.
+
 ## Database
 
 - Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
@@ -90,7 +95,7 @@ First time only, install the browser:
 pnpm exec playwright install chromium
 ```
 
-Then run `pnpm test:e2e`. Tests live in `e2e/`. With `CI=1`, Playwright runs against the production build (`pnpm build` first).
+Then run `pnpm test:e2e`. Tests live in `e2e/` and run twice: on a desktop viewport and on a phone viewport (Pixel 7 size), both in Chromium. With `CI=1`, Playwright runs against the production build (`pnpm build` first).
 
 ## Continuous integration
 

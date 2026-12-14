@@ -20,6 +20,11 @@ export default defineConfig({
       name: "desktop-chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      // Phone viewport (393×851, touch) on Chromium, so only one browser is needed.
+      name: "mobile-chromium",
+      use: { ...devices["Pixel 7"] },
+    },
   ],
   webServer: {
     // CI tests the production build; locally the dev server is faster to iterate on.
