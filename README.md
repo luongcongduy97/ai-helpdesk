@@ -27,6 +27,7 @@ Open http://localhost:3000.
 ## Database
 
 - Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
+- Tables so far: `users` (with `role`: `customer` or `agent`, and `is_demo`), `sessions`, `accounts`, `verifications` (used by Better Auth), `tickets` and `messages`. Ticket and message text is limited to 2,000 characters by a database check constraint as well as by the server.
 - Migrations live in `drizzle/`. `0000_enable_pgvector.sql` is hand-written because drizzle-kit does not create extensions.
 
 | Command            | What it does                                        |
