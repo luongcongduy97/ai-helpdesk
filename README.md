@@ -46,3 +46,13 @@ Open http://localhost:3000.
 | `pnpm test`      | Unit and integration tests (Vitest)         |
 | `pnpm test:e2e`  | End-to-end tests (Playwright)               |
 | `pnpm format`    | Format with Prettier                        |
+
+## End-to-end tests
+
+First time only, install the browser:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+Then run `pnpm test:e2e`. Tests live in `e2e/`. With `CI=1`, Playwright runs against the production build (`pnpm build` first).
