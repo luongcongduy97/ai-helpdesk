@@ -31,6 +31,15 @@ Open http://localhost:3000.
 - **Agents** work from a queue at `/agent` with every ticket, filtered by status and category (including "Unclassified"). Filters live in the URL, so a filtered view can be bookmarked; unknown values are ignored.
 - **Agents** open a ticket at `/agent/tickets/[id]`, reply by hand (the ticket becomes _Answered_) and set status, category and priority. Customers see replies from the "Support team" and can add follow-up messages, which re-open the ticket.
 
+## AI layer
+
+All AI features go through one interface (`src/lib/ai/provider.ts`), chosen with `AI_PROVIDER`:
+
+- `mock` (default): an in-process language model and embedding model that implement the AI SDK model interface. Answers are deterministic and built only from the prompt; embeddings are a hashed bag of words (768 dimensions), so related texts are still close. No network calls, no key. The UI labels these answers **Sample response**. Used by tests, CI and demos without a key.
+- `gemini`: Google Gemini through `@ai-sdk/google` provider instances (never model id strings, so nothing goes through an AI gateway). Model names come from `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL`. If the key or a model name is missing, the app falls back to `mock` and says so.
+
+Embeddings are always 768-dimensional (`outputDimensionality: 768`); each stored vector records the model that produced it.
+
 ## Demo accounts
 
 The home page has two one-click buttons, **Try as customer** and **Try as agent**, which sign in to shared demo accounts. All data is invented.
@@ -73,13 +82,16 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 
 Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 
-| Variable             | Purpose                                                       |
-| -------------------- | ------------------------------------------------------------- |
-| `DATABASE_URL`       | PostgreSQL connection string (local Docker by default)        |
-| `TEST_DATABASE_URL`  | Database for integration tests (wiped by the tests)           |
-| `AI_PROVIDER`        | `mock` or `gemini`                                            |
-| `BETTER_AUTH_SECRET` | Random secret for signing sessions: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL`    | Public URL of the app, e.g. `http://localhost:3000`           |
+| Variable                       | Purpose                                                       |
+| ------------------------------ | ------------------------------------------------------------- |
+| `DATABASE_URL`                 | PostgreSQL connection string (local Docker by default)        |
+| `TEST_DATABASE_URL`            | Database for integration tests (wiped by the tests)           |
+| `AI_PROVIDER`                  | `mock` (default, no network) or `gemini`                      |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key from Google AI Studio (only for `gemini`)      |
+| `GEMINI_MODEL`                 | Gemini text model, e.g. `gemini-3.5-flash-lite`               |
+| `GEMINI_EMBEDDING_MODEL`       | Gemini embedding model, e.g. `gemini-embedding-2`             |
+| `BETTER_AUTH_SECRET`           | Random secret for signing sessions: `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`              | Public URL of the app, e.g. `http://localhost:3000`           |
 
 ## Deploy (Neon + Vercel, free tiers)
 
