@@ -13,6 +13,7 @@ Project: **AI Helpdesk** (see `docs/PLAN.md` for the full plan, `docs/PROGRESS.m
 ## Git
 
 - Commit on this machine for every task. Push to `origin main` after every task commit and check that CI is green.
+- No AI attribution: never add `Co-Authored-By` trailers or "Generated with" lines to commits or pull requests.
 
 ## How to work
 
