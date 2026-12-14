@@ -106,6 +106,10 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 - One shared layout (header with account menu, footer with the fake-data notice), responsive from phone to desktop.
 - Shared states in `src/components/ui.tsx`: page header, empty state, loading state (`loading.tsx` per area), notices. `error.tsx` shows a generic message with a reference id and a "Try again" button, never error details; `not-found.tsx` and `forbidden.tsx` cover 404 and 403.
 
+### When the free quota runs out
+
+Gemini's free tier answers `429 RESOURCE_EXHAUSTED` when its limits are reached. The app keeps working: classification marks the ticket _Needs triage_, article indexing keeps full-text search, retrieval falls back to full-text search, and the draft writer switches to a **Sample response** with a notice that explains why. `tests/integration/quota-fallback.test.ts` runs the whole flow (ticket, classification, draft, approval) through the real `@ai-sdk/google` provider with a fake `fetch` that always returns 429.
+
 ## Measuring quality
 
 `eval/dataset.json` holds 50 fake support tickets written for this project, labelled by hand with a category (10 per category) and a priority. `pnpm eval` sends each one to the configured Gemini model with the same prompt and schema as the app, waits between requests to stay inside the free quota (`--delay`, default 6 s; one retry after a 429), prints overall and per-category accuracy, priority accuracy and median latency, and saves the full results in `eval/results/`. It does not run in CI and needs a key. `pnpm eval --mock` checks the pipeline with the sample model; its numbers say nothing about AI quality and are not saved to git.

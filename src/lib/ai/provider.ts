@@ -57,6 +57,8 @@ export type AiConfig = {
   geminiEmbeddingModel?: string;
   apiKey?: string;
   minSimilarity?: number;
+  /** Tests only: replace the network call to Google (e.g. to simulate a 429). */
+  fetch?: typeof globalThis.fetch;
 };
 
 export function readAiConfig(env: Record<string, string | undefined> = process.env): AiConfig {
@@ -105,7 +107,7 @@ export function createAiProvider(config: AiConfig): AiProvider {
   }
 
   // Provider instances (never model id strings), so calls go straight to Google, not through a gateway.
-  const google = createGoogle({ apiKey: config.apiKey });
+  const google = createGoogle({ apiKey: config.apiKey, fetch: config.fetch });
   const languageModel = google.languageModel(config.geminiModel!);
   const embeddingModel = google.embedding(config.geminiEmbeddingModel!);
   return {

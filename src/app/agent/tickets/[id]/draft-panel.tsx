@@ -107,10 +107,13 @@ export function DraftPanel({
   const [live, setLive] = useState<Live | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [refreshing, startRefresh] = useTransition();
+  // The id of the draft just written; the live view stays until the page shows it.
+  const [doneId, setDoneId] = useState<string | null>(null);
 
   async function generate() {
     setStreaming(true);
     setLive(EMPTY);
+    setDoneId(null);
     try {
       const response = await fetch(`/api/agent/tickets/${ticketId}/draft`, { method: "POST" });
       if (!response.ok || !response.body) {
@@ -143,6 +146,7 @@ export function DraftPanel({
           }
         });
         if (event.type === "done") {
+          setDoneId(event.draftId);
           startRefresh(() => router.refresh());
         }
       }
@@ -156,7 +160,12 @@ export function DraftPanel({
     }
   }
 
-  const showLive = live && (streaming || refreshing || live.error);
+  // Once the page shows the stored draft, drop the live copy (state adjusted during render).
+  if (doneId && draft?.id === doneId) {
+    setDoneId(null);
+    setLive(null);
+  }
+  const showLive = live && (streaming || live.error || doneId);
   return (
     <section
       aria-label="AI draft"
