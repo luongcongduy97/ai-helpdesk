@@ -118,7 +118,11 @@ export function mockDraft(ticketText: string, sources: MockSource[]): string {
       "Support team",
     ].join("\n");
   }
-  const [main, ...rest] = sources;
+  const [main, ...others] = sources;
+  // Several chunks of one article are cited once, under the first reference.
+  const rest = others.filter(
+    (s, i) => s.title !== main.title && others.findIndex((o) => o.title === s.title) === i,
+  );
   const firstSentences = main.content
     .replace(/\s+/g, " ")
     .trim()

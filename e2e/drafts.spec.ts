@@ -72,3 +72,54 @@ test("the draft API refuses customers, visitors and other sites", async ({ brows
   await context.close();
   await customer.context.close();
 });
+
+test("full flow: Approve, Edit and send, and Reject; the customer sees only approved text", async ({
+  browser,
+}) => {
+  const subject = `Approval flow ${id()}`;
+  const customer = await customerSendsTicket(
+    browser,
+    subject,
+    "I forgot my password and cannot sign in. How do I reset my password?",
+  );
+  const { page, context } = await agentOpensTicket(browser, subject);
+  const panel = page.getByRole("region", { name: "AI draft" });
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // 1. Reject: nothing reaches the customer.
+  await panel.getByRole("button", { name: "Generate AI draft" }).click();
+  const rejected = await panel.getByTestId("draft-body").innerText();
+  await panel.getByRole("button", { name: "Reject" }).click();
+  await expect(panel.getByText("No draft yet.")).toBeVisible();
+  // The conversation starts with the customer's own request.
+  await customer.page.reload();
+  await expect(customer.page.getByTestId("message")).toHaveCount(1);
+  await expect(customer.page.getByText(rejected.split("\n")[2])).toHaveCount(0);
+
+  // 2. Edit and send: the customer sees the edited text, not the draft.
+  await panel.getByRole("button", { name: "Generate AI draft" }).click();
+  await expect(panel.getByTestId("draft-body")).toContainText("Support team");
+  await panel.getByRole("button", { name: "Edit" }).click();
+  const editor = panel.getByRole("form", { name: "Edit draft" });
+  await editor.getByLabel("Edit the reply").fill("Use Forgot password on the sign-in page. — Alex");
+  await editor.getByRole("button", { name: "Send edited reply" }).click();
+  await expect(conversation.getByTestId("message").last()).toContainText("— Alex");
+  await expect(panel.getByText("No draft yet.")).toBeVisible();
+
+  // 3. Approve: the draft is sent unchanged.
+  await panel.getByRole("button", { name: "Generate AI draft" }).click();
+  const approved = await panel.getByTestId("draft-body").innerText();
+  await panel.getByRole("button", { name: "Approve and send" }).click();
+  await expect(conversation.getByTestId("message")).toHaveCount(3);
+
+  await customer.page.reload();
+  const seen = customer.page.getByTestId("message");
+  await expect(seen).toHaveCount(3);
+  await expect(seen.nth(1)).toContainText("Use Forgot password on the sign-in page. — Alex");
+  await expect(seen.last()).toContainText(approved.split("\n")[0]);
+  await expect(seen.last()).toContainText("Support team");
+  expect(rejected.length).toBeGreaterThan(0);
+
+  await context.close();
+  await customer.context.close();
+});

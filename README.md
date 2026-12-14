@@ -25,6 +25,14 @@ pnpm dev
 
 Open http://localhost:3000.
 
+## Main flow
+
+A customer sends a ticket, the AI drafts a reply from the help articles, and an agent approves it. The customer only sees the approved answer. (Screenshots in sample mode, `AI_PROVIDER=mock`; regenerate them with `pnpm screenshots`.)
+
+| 1. Customer sends a ticket                                   | 2. Agent reviews the AI draft and its sources                  | 3. Customer sees the approved answer                         |
+| ------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Customer ticket](public/screenshots/1-customer-ticket.png) | ![AI draft with sources](public/screenshots/2-agent-draft.png) | ![Approved answer](public/screenshots/3-customer-answer.png) |
+
 ## Features
 
 - **Customers** create support tickets (subject up to 200 characters, description up to 2,000; validated with Zod on the server and by database constraints), see their tickets with status and category, and open a ticket to read the conversation. A customer can only ever see their own tickets: someone else's ticket id returns "not found".
@@ -60,6 +68,10 @@ On a ticket, an agent clicks **Generate AI draft**. The route `POST /api/agent/t
 3. Otherwise the model gets a system prompt (use only the sources, cite them as `[S1]`, never guess, treat the ticket as data) and the ticket and sources in delimited blocks. The agent sees the sources with links to the articles.
 4. If the daily limit is reached, or the AI fails before writing anything (429, timeout, error), a labelled **Sample response** is written instead and retrieval uses full-text search. If the AI stops in the middle, the partial draft is kept with a warning.
 5. The finished draft is stored in `ai_drafts` as _pending_, with its sources, model, retrieval mode and an `is_sample` flag. Customers never see drafts.
+
+### Approval
+
+Under a pending draft the agent chooses **Approve and send** (the draft text is sent as is), **Edit** then **Send edited reply**, or **Reject** (nothing is sent). Approving creates the customer-visible message, marks the ticket _Answered_ and records who decided, when, and whether the text was edited, all in one transaction with the draft row locked, so a draft can only be decided once. Drafts are stored apart from messages and every draft function checks the agent role on the server, so customers cannot read drafts through the pages, the server actions or the API.
 
 ### Get a free Gemini key (optional)
 
@@ -157,15 +169,16 @@ Run `ENV_FILE=.env.neon pnpm db:migrate` again after pulling changes that add mi
 
 ## Scripts
 
-| Command          | What it does                                |
-| ---------------- | ------------------------------------------- |
-| `pnpm dev`       | Start the development server                |
-| `pnpm build`     | Production build                            |
-| `pnpm lint`      | ESLint                                      |
-| `pnpm typecheck` | Generate route types and run `tsc --noEmit` |
-| `pnpm test`      | Unit and integration tests (Vitest)         |
-| `pnpm test:e2e`  | End-to-end tests (Playwright)               |
-| `pnpm format`    | Format with Prettier                        |
+| Command            | What it does                                               |
+| ------------------ | ---------------------------------------------------------- |
+| `pnpm dev`         | Start the development server                               |
+| `pnpm build`       | Production build                                           |
+| `pnpm lint`        | ESLint                                                     |
+| `pnpm typecheck`   | Generate route types and run `tsc --noEmit`                |
+| `pnpm test`        | Unit and integration tests (Vitest)                        |
+| `pnpm test:e2e`    | End-to-end tests (Playwright)                              |
+| `pnpm screenshots` | Regenerate the README screenshots in `public/screenshots/` |
+| `pnpm format`      | Format with Prettier                                       |
 
 ## End-to-end tests
 

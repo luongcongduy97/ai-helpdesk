@@ -11,7 +11,13 @@ import { getAiProvider } from "@/lib/ai/provider";
 import { getPendingDraft } from "@/lib/drafts/service";
 import { currentActorWithRole } from "@/lib/current-actor";
 import { getAgentTicket } from "@/lib/tickets/service";
-import { agentReplyAction, updateTicketFieldsAction } from "./actions";
+import {
+  agentReplyAction,
+  approveDraftAction,
+  rejectDraftAction,
+  updateTicketFieldsAction,
+} from "./actions";
+import { DraftActions } from "./draft-actions";
 import { DraftPanel } from "./draft-panel";
 import { TicketFieldsForm } from "./ticket-fields-form";
 
@@ -84,7 +90,16 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
             noSource: draft.model === "none",
           }
         }
-      />
+      >
+        {draft && (
+          <DraftActions
+            key={draft.id}
+            body={draft.body}
+            approve={approveDraftAction.bind(null, ticket.id, draft.id)}
+            reject={rejectDraftAction.bind(null, ticket.id, draft.id)}
+          />
+        )}
+      </DraftPanel>
 
       <section aria-labelledby="reply-title" className="flex flex-col gap-3">
         <h2 id="reply-title" className="text-lg font-semibold">

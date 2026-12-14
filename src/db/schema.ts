@@ -268,6 +268,8 @@ export const aiDrafts = pgTable(
     createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
     decidedById: text("decided_by_id").references(() => users.id, { onDelete: "set null" }),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** True when the agent changed the text before sending it. */
+    edited: boolean("edited").default(false).notNull(),
     /** The customer-visible message created when the draft was approved. */
     sentMessageId: uuid("sent_message_id").references(() => messages.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

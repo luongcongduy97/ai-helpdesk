@@ -54,3 +54,16 @@ describe("prompt blocks", () => {
     expect(neutralise("<b>")).toBe("‹b›");
   });
 });
+
+describe("mockDraft with several chunks of one article", () => {
+  it("cites each article title once", () => {
+    const draft = mockDraft("q", [
+      { id: "S1", title: "Refunds", content: "Refunds take 5 days." },
+      { id: "S2", title: "Refunds", content: "More about refunds." },
+      { id: "S3", title: "Plans", content: "Change plans." },
+    ]);
+    expect(draft).toContain('"Refunds" covers this [S1]');
+    expect(draft).toContain('"Plans" [S3]');
+    expect(draft).not.toContain("[S2]");
+  });
+});
