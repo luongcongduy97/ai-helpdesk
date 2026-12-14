@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH } from "@/db/schema";
+import { CATEGORIES, MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH, STATUSES } from "@/db/schema";
 
 export const newTicketSchema = z.object({
   subject: z
@@ -17,3 +17,25 @@ export const newTicketSchema = z.object({
 export type NewTicketInput = z.infer<typeof newTicketSchema>;
 
 export const ticketIdSchema = z.uuid();
+
+/** "unclassified" selects tickets without a category (for example when AI classification failed). */
+export const queueFiltersSchema = z.object({
+  status: z.enum(STATUSES).optional().catch(undefined),
+  category: z
+    .enum([...CATEGORIES, "unclassified"])
+    .optional()
+    .catch(undefined),
+});
+
+export type QueueFilters = z.infer<typeof queueFiltersSchema>;
+
+/** Read queue filters from URL search params. Unknown values are ignored instead of failing. */
+export function parseQueueFilters(
+  params: Record<string, string | string[] | undefined>,
+): QueueFilters {
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  return queueFiltersSchema.parse({
+    status: first(params.status) || undefined,
+    category: first(params.category) || undefined,
+  });
+}

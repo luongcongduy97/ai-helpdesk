@@ -1,9 +1,9 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import { messages, tickets, users } from "@/db/schema";
 import { type Actor, assertRole } from "../actor";
-import { newTicketSchema, ticketIdSchema } from "./validation";
+import { newTicketSchema, type QueueFilters, ticketIdSchema } from "./validation";
 
 export type FieldErrors<K extends string> = Partial<Record<K, string[]>>;
 
@@ -90,4 +90,29 @@ export async function getCustomerTicket(db: Db, actor: Actor, ticketId: string) 
     .where(and(eq(tickets.id, ticketId), eq(tickets.customerId, actor.id)));
   if (!ticket) return null;
   return { ...ticket, messages: await loadMessages(db, ticket.id) };
+}
+
+/** The agent's queue: all tickets, optionally filtered, newest first. */
+export async function listQueue(db: Db, actor: Actor, filters: QueueFilters = {}) {
+  assertRole(actor, "agent");
+  const conditions: SQL[] = [];
+  if (filters.status) conditions.push(eq(tickets.status, filters.status));
+  if (filters.category === "unclassified") conditions.push(isNull(tickets.category));
+  else if (filters.category) conditions.push(eq(tickets.category, filters.category));
+
+  return db
+    .select({
+      id: tickets.id,
+      subject: tickets.subject,
+      status: tickets.status,
+      category: tickets.category,
+      priority: tickets.priority,
+      needsTriage: tickets.needsTriage,
+      createdAt: tickets.createdAt,
+      customerName: users.name,
+    })
+    .from(tickets)
+    .innerJoin(users, eq(users.id, tickets.customerId))
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(tickets.createdAt));
 }

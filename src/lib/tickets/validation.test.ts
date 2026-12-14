@@ -31,3 +31,23 @@ describe("newTicketSchema", () => {
     expect(newTicketSchema.safeParse({ subject: "s".repeat(201), body: "b" }).success).toBe(false);
   });
 });
+
+describe("parseQueueFilters", () => {
+  it("reads valid filters", async () => {
+    const { parseQueueFilters } = await import("./validation");
+    expect(parseQueueFilters({ status: "open", category: "billing" })).toEqual({
+      status: "open",
+      category: "billing",
+    });
+    expect(parseQueueFilters({ category: "unclassified" })).toEqual({ category: "unclassified" });
+  });
+
+  it("ignores unknown, empty and repeated values", async () => {
+    const { parseQueueFilters } = await import("./validation");
+    expect(parseQueueFilters({ status: "deleted", category: "'; drop table tickets;--" })).toEqual(
+      {},
+    );
+    expect(parseQueueFilters({ status: "", category: "" })).toEqual({});
+    expect(parseQueueFilters({ status: ["closed", "open"] })).toEqual({ status: "closed" });
+  });
+});
