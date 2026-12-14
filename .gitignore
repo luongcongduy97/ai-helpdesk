@@ -48,3 +48,6 @@ next-env.d.ts
 /test-results/
 /blob-report/
 /playwright/.cache/
+
+# private local files: plan, progress, study notes, portfolio drafts
+/docs/

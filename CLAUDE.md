@@ -4,6 +4,16 @@
 
 Project: **AI Helpdesk** (see `docs/PLAN.md` for the full plan, `docs/PROGRESS.md` for the log).
 
+## Local-only files: `docs/` never goes to GitHub
+
+- `docs/` (plan, progress log, study notes, portfolio drafts) stays on this machine only. It is listed in `.gitignore`; never `git add -f` anything under it.
+- Before every push, check: `git ls-files docs` prints nothing, `git log --all --oneline -- docs` prints nothing, and no key or `.env*` file other than `.env.example` is tracked.
+- Images used by the README go in `public/screenshots/`, not `docs/`.
+
+## Git
+
+- Commit on this machine for every task. Push to `origin main` after every task commit and check that CI is green.
+
 ## How to work
 
 - Work through `docs/PLAN.md` in order. In a new session, read `docs/PROGRESS.md` and continue with the first unticked task.

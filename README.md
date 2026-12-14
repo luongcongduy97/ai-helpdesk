@@ -1,5 +1,7 @@
 # AI Helpdesk
 
+[![CI](https://github.com/luongcongduy97/ai-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/luongcongduy97/ai-helpdesk/actions/workflows/ci.yml)
+
 A support desk where AI classifies customer requests and drafts replies from help articles, and a human agent approves every answer before the customer sees it.
 
 > Demo project with fake data only. Do not enter real personal data.
@@ -56,3 +58,7 @@ pnpm exec playwright install chromium
 ```
 
 Then run `pnpm test:e2e`. Tests live in `e2e/`. With `CI=1`, Playwright runs against the production build (`pnpm build` first).
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request: lint, format check, typecheck, unit and integration tests against a PostgreSQL + pgvector service, production build, and Playwright E2E. It uses `AI_PROVIDER=mock` and needs no secrets.
