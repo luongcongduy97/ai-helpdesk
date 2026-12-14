@@ -69,3 +69,20 @@ test.describe("ticket details", () => {
     await otherContext.close();
   });
 });
+
+test("a new ticket is classified by AI after it is saved", async ({ page }) => {
+  await signUpCustomer(page);
+  await page.goto("/tickets/new");
+  await page.getByLabel("Subject").fill("Charged twice this month");
+  await page
+    .getByLabel("Describe your problem")
+    .fill("I was charged twice for my plan. Please refund the duplicate payment.");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "Charged twice this month" })).toBeVisible();
+
+  // Classification runs after the response, so reload until it shows up.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByRole("article").getByText("Billing")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+});

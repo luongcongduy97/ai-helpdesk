@@ -42,6 +42,19 @@ Embeddings are always 768-dimensional (`outputDimensionality: 768`); each stored
 
 **Daily limits** protect the free Gemini quota: `AI_DAILY_LIMIT_PER_USER` (default 20) and `AI_DAILY_LIMIT_GLOBAL` (default 200) AI requests per UTC day, counted in the `ai_usage` table. A request over the limit never reaches the model; the user gets a labelled sample response instead. Sample (mock) responses are free and not counted.
 
+### AI features
+
+- **Classification** (`src/lib/tickets/classify.ts`): after a customer creates a ticket, the response is sent first and then (with Next.js `after()`) the AI sets the category, priority and a one-sentence summary for agents. It uses `generateText` with `Output.object` and a Zod schema, a 15-second timeout and one retry. If the call fails (daily limit, rate limit 429, timeout, or output in the wrong shape) the ticket is marked **Needs triage** and an agent classifies it by hand. A category set by an agent is never overwritten.
+- The ticket text is put in a delimited `<ticket>` block and the system prompt says to treat it as data, not instructions.
+
+### Get a free Gemini key (optional)
+
+The app works without a key (`AI_PROVIDER=mock`). To use Gemini:
+
+1. Open Google AI Studio (aistudio.google.com), sign in with a Google account and create an API key. **Do not enable billing**, so the key stays on the free tier.
+2. Put it in `.env.local` (never in code or git): `GOOGLE_GENERATIVE_AI_API_KEY=...`, `AI_PROVIDER=gemini`, and the model names from `.env.example`. On Vercel, add the same variables in the project settings.
+3. Restart `pnpm dev`. Agents see a notice if the key or a model name is missing.
+
 ## Demo accounts
 
 The home page has two one-click buttons, **Try as customer** and **Try as agent**, which sign in to shared demo accounts. All data is invented.

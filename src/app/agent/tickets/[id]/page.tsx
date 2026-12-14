@@ -40,7 +40,7 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
         )}
         {ticket.summary && (
           <p className="text-sm text-muted">
-            <span className="font-medium">Summary:</span> {ticket.summary}
+            <span className="font-medium">AI summary:</span> {ticket.summary}
           </p>
         )}
       </header>

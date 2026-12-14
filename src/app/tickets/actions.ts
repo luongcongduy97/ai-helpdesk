@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getDb } from "@/db";
 import { currentActorWithRole } from "@/lib/current-actor";
+import { getAiProvider } from "@/lib/ai/provider";
+import { classifyTicket } from "@/lib/tickets/classify";
 import { createTicket } from "@/lib/tickets/service";
 
 export type NewTicketState = {
@@ -24,6 +27,11 @@ export async function createTicketAction(
       values: { subject: String(input.subject ?? ""), body: String(input.body ?? "") },
     };
   }
+  // Classify after the response is sent, so the form stays fast.
+  const { ticketId } = result;
+  after(async () => {
+    await classifyTicket(getDb(), getAiProvider(), ticketId, { userId: actor.id });
+  });
   revalidatePath("/tickets");
   redirect(`/tickets/${result.ticketId}?created=1`);
 }
