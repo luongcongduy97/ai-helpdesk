@@ -14,10 +14,26 @@ A support desk where AI classifies customer requests and drafts replies from hel
 
 ```bash
 pnpm install
+cp .env.example .env.local
+pnpm db:up        # start PostgreSQL with pgvector in Docker (port 5434)
+pnpm db:migrate   # apply migrations
 pnpm dev
 ```
 
 Open http://localhost:3000.
+
+## Database
+
+- Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
+- Migrations live in `drizzle/`. `0000_enable_pgvector.sql` is hand-written because drizzle-kit does not create extensions.
+
+| Command            | What it does                                        |
+| ------------------ | --------------------------------------------------- |
+| `pnpm db:up`       | Start the database and wait until it is healthy     |
+| `pnpm db:down`     | Stop the database (data is kept in a Docker volume) |
+| `pnpm db:generate` | Generate a migration from `src/db/schema.ts`        |
+| `pnpm db:migrate`  | Apply migrations to `DATABASE_URL`                  |
+| `pnpm db:studio`   | Open Drizzle Studio                                 |
 
 ## Scripts
 
