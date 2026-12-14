@@ -37,3 +37,9 @@ test.describe("agent queue", () => {
     await expect(page.getByTestId("queue-item").first()).toBeVisible();
   });
 });
+
+test("agents see that AI output is a sample in mock mode", async ({ page }) => {
+  await signInAsDemo(page, "agent");
+  await page.getByTestId("queue-item").first().getByRole("link").click();
+  await expect(page.getByText("Sample response mode.")).toBeVisible();
+});

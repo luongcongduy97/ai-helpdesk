@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AiModeNotice } from "@/components/ai-mode-notice";
 import { CategoryBadge, PriorityBadge, StatusBadge } from "@/components/badges";
 import { Conversation } from "@/components/conversation";
 import { ReplyForm } from "@/components/reply-form";
 import { Notice } from "@/components/ui";
 import { getDb } from "@/db";
+import { getAiProvider } from "@/lib/ai/provider";
 import { currentActorWithRole } from "@/lib/current-actor";
 import { getAgentTicket } from "@/lib/tickets/service";
 import { agentReplyAction, updateTicketFieldsAction } from "./actions";
@@ -38,6 +40,7 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
             priority by hand.
           </Notice>
         )}
+        <AiModeNotice provider={getAiProvider()} />
         {ticket.summary && (
           <p className="text-sm text-muted">
             <span className="font-medium">AI summary:</span> {ticket.summary}
