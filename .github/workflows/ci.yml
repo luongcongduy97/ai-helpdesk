@@ -41,6 +41,7 @@ jobs:
       # CI-only value for a throwaway database; not used anywhere else.
       BETTER_AUTH_SECRET: ci-only-secret-not-used-in-any-real-deployment
       BETTER_AUTH_URL: http://localhost:3100
+      DEMO_PASSWORD: ci-demo-password
       NEXT_TELEMETRY_DISABLED: 1
 
     steps:
@@ -60,8 +61,10 @@ jobs:
       - name: Create test database
         run: psql "postgres://helpdesk:helpdesk@localhost:5432/helpdesk" -c "CREATE DATABASE helpdesk_test"
 
-      - name: Migrate
-        run: pnpm db:migrate
+      - name: Migrate and seed
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
 
       - run: pnpm lint
       - run: pnpm format:check

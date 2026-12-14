@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "check:secrets": "bash scripts/check-secrets.sh"
+    "check:secrets": "bash scripts/check-secrets.sh",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

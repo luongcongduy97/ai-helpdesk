@@ -19,10 +19,24 @@ pnpm install
 cp .env.example .env.local
 pnpm db:up        # start PostgreSQL with pgvector in Docker (port 5434)
 pnpm db:migrate   # apply migrations
+pnpm db:seed      # create demo accounts and sample tickets
 pnpm dev
 ```
 
 Open http://localhost:3000.
+
+## Demo accounts
+
+The home page has two one-click buttons, **Try as customer** and **Try as agent**, which sign in to shared demo accounts. All data is invented.
+
+| Account    | Email                       | Role     |
+| ---------- | --------------------------- | -------- |
+| Casey Demo | `demo.customer@example.com` | customer |
+| Alex Agent | `demo.agent@example.com`    | agent    |
+
+Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so the agent queue is not empty. The demo password comes from the `DEMO_PASSWORD` environment variable; demo accounts cannot change their email or password.
+
+`pnpm db:seed` creates the accounts and 8 sample tickets. It is safe to run again: it never duplicates data.
 
 ## Accounts and roles
 
