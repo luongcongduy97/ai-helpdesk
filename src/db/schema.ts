@@ -1,7 +1,8 @@
-import { relations, sql } from "drizzle-orm";
+import { relations, type SQL, sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -10,7 +11,9 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 // The pgvector extension is enabled by the hand-written migration drizzle/0000_enable_pgvector.sql.
@@ -194,6 +197,43 @@ export const articles = pgTable(
     check(
       "articles_body_length",
       sql`char_length(btrim(${table.body})) between 1 and ${sql.raw(String(MAX_ARTICLE_LENGTH))}`,
+    ),
+  ],
+);
+
+/** Must match EMBEDDING_DIMENSIONS in src/lib/ai/provider.ts. */
+export const EMBEDDING_DIMENSIONS = 768;
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/**
+ * Article text split for retrieval. `embedding` is null when the AI could not
+ * embed it (no key, quota); full-text search (`search_vector`) still works.
+ */
+export const articleChunks = pgTable(
+  "article_chunks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    chunkIndex: integer("chunk_index").notNull(),
+    content: text("content").notNull(),
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    /** The model that made `embedding`: vectors from different models cannot be compared. */
+    embeddingModel: text("embedding_model"),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      (): SQL => sql`to_tsvector('english', ${articleChunks.content})`,
+    ),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("article_chunks_article_index_idx").on(table.articleId, table.chunkIndex),
+    index("article_chunks_embedding_idx").using("hnsw", table.embedding.op("vector_cosine_ops")),
+    index("article_chunks_search_idx").using("gin", table.searchVector),
+    check(
+      "article_chunks_embedding_has_model",
+      sql`(${table.embedding} is null) = (${table.embeddingModel} is null)`,
     ),
   ],
 );

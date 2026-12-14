@@ -19,7 +19,7 @@ pnpm install
 cp .env.example .env.local
 pnpm db:up        # start PostgreSQL with pgvector in Docker (port 5434)
 pnpm db:migrate   # apply migrations
-pnpm db:seed      # create demo accounts and sample tickets
+pnpm db:seed      # create demo accounts, sample tickets and help articles
 pnpm dev
 ```
 
@@ -70,7 +70,7 @@ The home page has two one-click buttons, **Try as customer** and **Try as agent*
 
 Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so the agent queue is not empty. The demo password comes from the `DEMO_PASSWORD` environment variable; demo accounts cannot change their email or password.
 
-`pnpm db:seed` creates the accounts and 8 sample tickets. It is safe to run again: it never duplicates data.
+`pnpm db:seed` creates the accounts, 8 sample tickets and 15 help articles, then indexes the articles for search. It is safe to run again: it never duplicates data.
 
 ## Accounts and roles
 
@@ -86,16 +86,20 @@ Two more demo customers (Jordan Sample, Riley Placeholder) own sample tickets so
 ## Database
 
 - Local: Docker image `pgvector/pgvector:pg17`, defined in `docker-compose.yml`. It creates two databases: `helpdesk` (development) and `helpdesk_test` (integration tests).
-- Tables so far: `users` (with `role`: `customer` or `agent`, and `is_demo`), `sessions`, `accounts`, `verifications` (used by Better Auth), `tickets` and `messages`. Ticket and message text is limited to 2,000 characters by a database check constraint as well as by the server.
+- Tables so far: `users` (with `role`: `customer` or `agent`, and `is_demo`), `sessions`, `accounts`, `verifications` (used by Better Auth), `tickets`, `messages`, `articles`, `article_chunks` and `ai_usage`. Ticket and message text is limited to 2,000 characters by a database check constraint as well as by the server.
+- `article_chunks` holds each article split into pieces of up to 500 characters (by paragraph, then sentence), with `embedding vector(768)` (HNSW index, cosine), `embedding_model` (the model that made the vector) and a generated `search_vector tsvector` (GIN index) for full-text search. Saving an article rebuilds its chunks in one transaction. If embedding fails, the chunks are kept without vectors so full-text search still finds them.
+- `pnpm db:reembed` re-embeds articles whose chunks have no vector or were made by another model (for example after switching from `mock` to `gemini`); `pnpm db:reembed --all` rebuilds every article.
 - Migrations live in `drizzle/`. `0000_enable_pgvector.sql` is hand-written because drizzle-kit does not create extensions.
 
-| Command            | What it does                                        |
-| ------------------ | --------------------------------------------------- |
-| `pnpm db:up`       | Start the database and wait until it is healthy     |
-| `pnpm db:down`     | Stop the database (data is kept in a Docker volume) |
-| `pnpm db:generate` | Generate a migration from `src/db/schema.ts`        |
-| `pnpm db:migrate`  | Apply migrations to `DATABASE_URL`                  |
-| `pnpm db:studio`   | Open Drizzle Studio                                 |
+| Command            | What it does                                                                   |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `pnpm db:up`       | Start the database and wait until it is healthy                                |
+| `pnpm db:down`     | Stop the database (data is kept in a Docker volume)                            |
+| `pnpm db:generate` | Generate a migration from `src/db/schema.ts`                                   |
+| `pnpm db:migrate`  | Apply migrations to `DATABASE_URL`                                             |
+| `pnpm db:studio`   | Open Drizzle Studio                                                            |
+| `pnpm db:seed`     | Create demo data and index the help articles                                   |
+| `pnpm db:reembed`  | Re-embed articles with missing or outdated vectors (`--all` for every article) |
 
 ## Environment variables
 

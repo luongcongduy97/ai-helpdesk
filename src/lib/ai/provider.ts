@@ -3,11 +3,13 @@ import type { EmbeddingModelV4, LanguageModelV4 } from "@ai-sdk/provider";
 import { z } from "zod";
 import { createMockEmbeddingModel, createMockLanguageModel } from "./mock-models";
 
+import { EMBEDDING_DIMENSIONS } from "@/db/schema";
+
 /**
  * Vectors are stored as vector(768). Gemini's default (3,072) is over pgvector's
  * 2,000-dimension limit for HNSW indexes, so the size is always set explicitly.
  */
-export const EMBEDDING_DIMENSIONS = 768;
+export { EMBEDDING_DIMENSIONS };
 
 export type AiProviderName = "mock" | "gemini";
 export type EmbeddingPurpose = "document" | "query";

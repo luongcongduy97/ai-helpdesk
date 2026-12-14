@@ -29,6 +29,13 @@
       "when": 1797261302597,
       "tag": "0003_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797261585149,
+      "tag": "0004_article_chunks",
+      "breakpoints": true
     }
   ]
 }

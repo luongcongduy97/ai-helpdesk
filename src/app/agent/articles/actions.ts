@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
+import { indexArticle } from "@/lib/articles/indexing";
 import { createArticle, deleteArticle, updateArticle } from "@/lib/articles/service";
+import { getAiProvider } from "@/lib/ai/provider";
 import { currentActorWithRole } from "@/lib/current-actor";
 
 export type ArticleFormState = {
@@ -27,6 +29,12 @@ function failed(
   };
 }
 
+/** Rebuild the article's search chunks; returns the query string for the result notice. */
+async function reindex(articleId: string, userId: string): Promise<string> {
+  const result = await indexArticle(getDb(), getAiProvider(), articleId, { userId });
+  return result && !result.embedded ? `saved=1&index=${result.reason ?? "failed"}` : "saved=1";
+}
+
 export async function createArticleAction(
   _prev: ArticleFormState,
   formData: FormData,
@@ -35,8 +43,9 @@ export async function createArticleAction(
   const input = readForm(formData);
   const result = await createArticle(getDb(), actor, input);
   if (!result.ok) return failed(input, result);
+  const query = await reindex(result.articleId, actor.id);
   revalidatePath("/agent/articles");
-  redirect(`/agent/articles/${result.articleId}?saved=1`);
+  redirect(`/agent/articles/${result.articleId}?${query}`);
 }
 
 export async function updateArticleAction(
@@ -48,9 +57,10 @@ export async function updateArticleAction(
   const input = readForm(formData);
   const result = await updateArticle(getDb(), actor, articleId, input);
   if (!result.ok) return failed(input, result);
+  const query = await reindex(articleId, actor.id);
   revalidatePath("/agent/articles");
   revalidatePath(`/agent/articles/${articleId}`);
-  redirect(`/agent/articles/${articleId}?saved=1`);
+  redirect(`/agent/articles/${articleId}?${query}`);
 }
 
 export async function deleteArticleAction(articleId: string): Promise<void> {

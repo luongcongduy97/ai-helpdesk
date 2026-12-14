@@ -19,7 +19,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "check:secrets": "bash scripts/check-secrets.sh",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "db:reembed": "tsx scripts/reembed.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",
