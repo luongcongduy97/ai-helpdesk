@@ -21,7 +21,7 @@
     "check:secrets": "bash scripts/check-secrets.sh",
     "db:seed": "tsx scripts/seed.ts",
     "db:reembed": "tsx scripts/reembed.ts",
-    "screenshots": "playwright test --config playwright.screenshots.config.ts",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts && bash scripts/screenshots/make-gif.sh",
     "eval": "tsx scripts/eval.ts",
     "db:reset-demo": "tsx scripts/reset-demo.ts"
   },
