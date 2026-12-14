@@ -5,6 +5,7 @@ import {
   customType,
   date,
   index,
+  jsonb,
   integer,
   pgEnum,
   pgTable,
@@ -38,6 +39,10 @@ export const roleEnum = pgEnum("role", ROLES);
 export const categoryEnum = pgEnum("ticket_category", CATEGORIES);
 export const priorityEnum = pgEnum("ticket_priority", PRIORITIES);
 export const statusEnum = pgEnum("ticket_status", STATUSES);
+
+export const DRAFT_STATUSES = ["pending", "approved", "rejected"] as const;
+export type DraftStatus = (typeof DRAFT_STATUSES)[number];
+export const draftStatusEnum = pgEnum("draft_status", DRAFT_STATUSES);
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
 const updatedAt = () =>
@@ -234,6 +239,44 @@ export const articleChunks = pgTable(
     check(
       "article_chunks_embedding_has_model",
       sql`(${table.embedding} is null) = (${table.embeddingModel} is null)`,
+    ),
+  ],
+);
+
+/** A source the draft was based on, shown to the agent as [S1], [S2], ... */
+export type DraftSource = { ref: string; articleId: string; chunkId: string; title: string };
+
+/**
+ * AI draft replies. Drafts are internal: customers only ever see the message
+ * an agent sends after approving (or editing) a draft.
+ */
+export const aiDrafts = pgTable(
+  "ai_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => tickets.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    sources: jsonb("sources").$type<DraftSource[]>().default([]).notNull(),
+    status: draftStatusEnum("status").default("pending").notNull(),
+    /** True when the text came from the sample (mock) model, not a real AI. */
+    isSample: boolean("is_sample").default(false).notNull(),
+    /** e.g. "gemini/gemini-3.5-flash-lite", "mock/mock-helpdesk-v1" or "none" (no source found). */
+    model: text("model").notNull(),
+    retrievalMode: text("retrieval_mode").notNull(),
+    createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    decidedById: text("decided_by_id").references(() => users.id, { onDelete: "set null" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** The customer-visible message created when the draft was approved. */
+    sentMessageId: uuid("sent_message_id").references(() => messages.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("ai_drafts_ticket_idx").on(table.ticketId, table.createdAt),
+    check(
+      "ai_drafts_body_length",
+      sql`char_length(${table.body}) between 1 and ${sql.raw(String(MAX_INPUT_LENGTH))}`,
     ),
   ],
 );

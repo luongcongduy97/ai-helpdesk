@@ -51,6 +51,16 @@ Agents manage help articles at `/agent/articles` (create, edit, delete with conf
 - **Classification** (`src/lib/tickets/classify.ts`): after a customer creates a ticket, the response is sent first and then (with Next.js `after()`) the AI sets the category, priority and a one-sentence summary for agents. It uses `generateText` with `Output.object` and a Zod schema, a 15-second timeout and one retry. If the call fails (daily limit, rate limit 429, timeout, or output in the wrong shape) the ticket is marked **Needs triage** and an agent classifies it by hand. A category set by an agent is never overwritten.
 - The ticket text is put in a delimited `<ticket>` block and the system prompt says to treat it as data, not instructions.
 
+### AI draft replies
+
+On a ticket, an agent clicks **Generate AI draft**. The route `POST /api/agent/tickets/[id]/draft` (agents only, same origin only) streams newline-delimited JSON events while the draft is written (`src/lib/drafts/generate.ts`):
+
+1. The ticket (subject, text and the customer's latest message) is used to find the top 3 help-article chunks (see Retrieval).
+2. **No matching chunk:** the model is not called. The draft says that no help article answers the question and the support team will follow up, and it is labelled _No matching help article_.
+3. Otherwise the model gets a system prompt (use only the sources, cite them as `[S1]`, never guess, treat the ticket as data) and the ticket and sources in delimited blocks. The agent sees the sources with links to the articles.
+4. If the daily limit is reached, or the AI fails before writing anything (429, timeout, error), a labelled **Sample response** is written instead and retrieval uses full-text search. If the AI stops in the middle, the partial draft is kept with a warning.
+5. The finished draft is stored in `ai_drafts` as _pending_, with its sources, model, retrieval mode and an `is_sample` flag. Customers never see drafts.
+
 ### Get a free Gemini key (optional)
 
 The app works without a key (`AI_PROVIDER=mock`). To use Gemini:

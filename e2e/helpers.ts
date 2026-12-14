@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
 
 export function uniqueEmail(prefix = "e2e") {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
@@ -24,4 +24,27 @@ export async function signInAsDemo(page: Page, role: "customer" | "agent") {
     .getByRole("button", { name: role === "agent" ? "Try as agent" : "Try as customer" })
     .click();
   await expect(page).toHaveURL(role === "agent" ? /\/agent/ : /\/tickets/);
+}
+
+/** A fresh customer (own browser context) sends a ticket; returns its page and path. */
+export async function customerSendsTicket(browser: Browser, subject: string, body: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await signUpCustomer(page, "Draft Customer");
+  await page.goto("/tickets/new");
+  await page.getByLabel("Subject").fill(subject);
+  await page.getByLabel("Describe your problem").fill(body);
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: subject })).toBeVisible();
+  return { context, page, path: new URL(page.url()).pathname };
+}
+
+/** The demo agent opens a ticket by its subject from the queue. */
+export async function agentOpensTicket(browser: Browser, subject: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await signInAsDemo(page, "agent");
+  await page.getByRole("link", { name: subject }).click();
+  await expect(page.getByRole("heading", { name: subject })).toBeVisible();
+  return { context, page };
 }

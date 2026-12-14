@@ -8,9 +8,11 @@ import { ReplyForm } from "@/components/reply-form";
 import { Notice } from "@/components/ui";
 import { getDb } from "@/db";
 import { getAiProvider } from "@/lib/ai/provider";
+import { getPendingDraft } from "@/lib/drafts/service";
 import { currentActorWithRole } from "@/lib/current-actor";
 import { getAgentTicket } from "@/lib/tickets/service";
 import { agentReplyAction, updateTicketFieldsAction } from "./actions";
+import { DraftPanel } from "./draft-panel";
 import { TicketFieldsForm } from "./ticket-fields-form";
 
 export const metadata: Metadata = { title: "Ticket" };
@@ -20,6 +22,7 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
   const actor = await currentActorWithRole("agent", `/agent/tickets/${id}`);
   const ticket = await getAgentTicket(getDb(), actor, id);
   if (!ticket) notFound();
+  const draft = await getPendingDraft(getDb(), actor, ticket.id);
 
   return (
     <article className="flex max-w-3xl flex-col gap-6">
@@ -69,6 +72,19 @@ export default async function AgentTicketPage({ params }: PageProps<"/agent/tick
           messages={ticket.messages}
         />
       </section>
+
+      <DraftPanel
+        ticketId={ticket.id}
+        draft={
+          draft && {
+            id: draft.id,
+            body: draft.body,
+            sources: draft.sources,
+            isSample: draft.isSample,
+            noSource: draft.model === "none",
+          }
+        }
+      />
 
       <section aria-labelledby="reply-title" className="flex flex-col gap-3">
         <h2 id="reply-title" className="text-lg font-semibold">
