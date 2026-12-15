@@ -77,12 +77,12 @@ export function DraftLabels({ isSample, noSource }: { isSample: boolean; noSourc
   return (
     <>
       {isSample && (
-        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">
           Sample response
         </span>
       )}
       {noSource && (
-        <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+        <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100">
           No matching help article
         </span>
       )}
@@ -202,7 +202,7 @@ export function DraftPanel({
             />
           </div>
           <div
-            className="min-h-16 whitespace-pre-wrap rounded bg-[var(--muted-bg,#f8fafc)] p-3 text-sm"
+            className="min-h-16 whitespace-pre-wrap rounded bg-surface p-3 text-sm"
             aria-live="polite"
             aria-busy={streaming}
             data-testid="draft-live"
@@ -221,7 +221,7 @@ export function DraftPanel({
             <DraftLabels isSample={draft.isSample} noSource={draft.noSource} />
           </div>
           <div
-            className="whitespace-pre-wrap rounded bg-[var(--muted-bg,#f8fafc)] p-3 text-sm"
+            className="whitespace-pre-wrap rounded bg-surface p-3 text-sm"
             data-testid="draft-body"
           >
             {draft.body}

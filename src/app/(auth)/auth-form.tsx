@@ -26,7 +26,10 @@ export function AuthForm({
     <form ref={formRef} action={formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
       {state.error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-100"
+        >
           {state.error}
         </p>
       )}
@@ -116,7 +119,7 @@ function Field({
         </p>
       )}
       {errors && (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="text-sm text-danger">
           {errors[0]}
         </p>
       )}

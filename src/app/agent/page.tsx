@@ -48,7 +48,7 @@ export default async function AgentQueuePage({ searchParams }: PageProps<"/agent
                 <CategoryBadge category={ticket.category} />
                 <PriorityBadge priority={ticket.priority} />
                 {ticket.needsTriage && (
-                  <span className="text-xs font-medium text-red-700">Needs triage</span>
+                  <span className="text-xs font-medium text-danger">Needs triage</span>
                 )}
               </div>
             </li>

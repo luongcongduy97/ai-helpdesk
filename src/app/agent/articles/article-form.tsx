@@ -45,7 +45,7 @@ export function ArticleForm({
           className="input"
         />
         {titleErrors && (
-          <p id="title-error" className="text-sm text-red-700">
+          <p id="title-error" className="text-sm text-danger">
             {titleErrors[0]}
           </p>
         )}

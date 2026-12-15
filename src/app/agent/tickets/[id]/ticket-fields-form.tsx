@@ -90,7 +90,7 @@ export function TicketFieldsForm({
       </button>
       <p role="status" className="w-full text-sm" aria-live="polite">
         {state.error ? (
-          <span className="text-red-700">{state.error}</span>
+          <span className="text-danger">{state.error}</span>
         ) : state.saved ? (
           <span className="text-green-800 dark:text-green-300">Saved.</span>
         ) : null}

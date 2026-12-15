@@ -48,11 +48,11 @@ export function TextAreaField({
         aria-describedby={describedBy}
         className="input"
       />
-      <p id={counterId} className={`text-xs ${over ? "text-red-700" : "text-muted"}`}>
+      <p id={counterId} className={`text-xs ${over ? "text-danger" : "text-muted"}`}>
         {length.toLocaleString("en-US")} / {maxLength.toLocaleString("en-US")} characters
       </p>
       {errors && (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="text-sm text-danger">
           {errors[0]}
         </p>
       )}

@@ -31,7 +31,7 @@ export function NewTicketForm() {
           className="input"
         />
         {subjectErrors && (
-          <p id="subject-error" className="text-sm text-red-700">
+          <p id="subject-error" className="text-sm text-danger">
             {subjectErrors[0]}
           </p>
         )}

@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="btn-secondary text-red-700" disabled={pending}>
+    <button type="submit" className="btn-secondary text-danger" disabled={pending}>
       {pending ? "Deleting…" : "Delete article"}
     </button>
   );

@@ -30,7 +30,7 @@ export function ReplyForm({
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-3" noValidate>
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}
