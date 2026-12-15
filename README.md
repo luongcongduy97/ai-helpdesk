@@ -20,7 +20,9 @@ When no help article fits, the AI says so instead of guessing. When the free AI 
 
 ## Live demo
 
-**Not deployed yet.** The app is ready for Neon and Vercel free tiers (see [Deploy](#deploy-neon--vercel-free-tiers)); the link will be added here once it is online. Until then, run it locally in about five minutes with Docker (see [Setup](#setup)).
+**https://ai-helpdesk-three.vercel.app**
+
+Click **Try as customer** or **Try as agent**; no sign-up needed. It runs on Vercel Hobby and a Neon free database with Gemini on the free tier, so when the daily AI quota is used up you will see labelled sample responses instead. Shared demo data is reset every day. Do not enter real personal data.
 
 ## Demo accounts
 
@@ -183,7 +185,7 @@ flowchart LR
 | AI         | Vercel AI SDK 7 (`ai`) with `@ai-sdk/google` (Gemini), an in-process mock provider for tests and demos   |
 | Validation | Zod 4                                                                                                    |
 | Tests      | Vitest (unit and integration against a real PostgreSQL), Testing Library, Playwright (desktop and phone) |
-| Hosting    | Vercel Hobby and Neon free tier (planned); GitHub Actions for CI and the daily reset                     |
+| Hosting    | Vercel Hobby and Neon free tier; GitHub Actions for CI and the daily reset                               |
 
 ## Setup
 
@@ -303,7 +305,23 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request:
 
 `eval/dataset.json` holds 50 fake support tickets written for this project, labelled by hand with a category (10 per category) and a priority. `pnpm eval` sends each one to the configured Gemini model with the same prompt and schema as the app, waits between requests to stay inside the free quota (`--delay`, default 6 s; one retry after a 429), prints overall and per-category accuracy, priority accuracy and median latency, and saves the full results in `eval/results/`. It does not run in CI and needs a key. `pnpm eval --mock` checks the pipeline with the sample model; its numbers say nothing about AI quality and are not saved to git.
 
-**Results: not yet measured.** No Gemini key has been configured yet. Numbers will be added here, with the model name and the date, after the first real run.
+**Results** (2026-12-15, `gemini-3.5-flash-lite`, all 50 tickets, 0 failed calls, 6 s between requests). Full output: [`eval/results/2026-12-15-gemini-gemini-3.5-flash-lite.json`](eval/results/2026-12-15-gemini-gemini-3.5-flash-lite.json).
+
+| Measure                           | Result          |
+| --------------------------------- | --------------- |
+| Category accuracy                 | 98.0% (49 / 50) |
+| Priority accuracy                 | 70.0% (35 / 50) |
+| Median latency per classification | 2,085 ms        |
+
+| Category        | Correct |
+| --------------- | ------- |
+| billing         | 10 / 10 |
+| bug             | 10 / 10 |
+| feature_request | 10 / 10 |
+| account         | 10 / 10 |
+| other           | 9 / 10  |
+
+The one wrong category was a question about discounts for charities, labelled _other_ and classified as _billing_. Priority is harder: it is partly a judgement call, and most misses were one level apart. This is one run on a small, hand-written set, so treat the numbers as a rough check, not a benchmark. Draft quality and retrieval have not been measured yet.
 
 ## Security
 
@@ -323,7 +341,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request:
 - With `AI_PROVIDER=gemini`, ticket text is sent to Google. On the free tier Google may use the data to improve its products, so the demo uses fake data only.
 - Better Auth's sign-in rate limiting is on in production but stored in memory, so on serverless hosting each instance counts separately.
 - There is no email verification (the app sends no email), and anyone can create a customer account.
-- AI quality is not measured yet (see [Evaluation](#evaluation)); the retrieval threshold for Gemini (0.55) is a starting value, not tuned on real data.
+- Only classification is measured (see [Evaluation](#evaluation)). Draft quality is not, and the retrieval threshold for Gemini (0.55) is a starting value, not tuned on real data: an off-topic message can still get a draft built from loosely related articles, which the agent then has to reject.
 - Search covers help articles only, in English. There is no file upload, email channel or notification; agents see new tickets by opening the queue.
 - The shared demo accounts are visible to everyone who uses the demo until the daily reset.
 
@@ -333,8 +351,7 @@ This project was built with [Claude Code](https://claude.com/claude-code), Anthr
 
 ## Roadmap
 
-- Add a Gemini key, run `pnpm eval` and publish measured accuracy and latency; tune the retrieval threshold on real data.
-- Deploy to Neon and Vercel and add the live link.
+- Tune the retrieval threshold on real data, so off-topic messages get the "no matching help article" reply.
 - Optional local model through Ollama (`AI_PROVIDER=ollama`), so the demo can run with no external AI at all.
 - Measure draft quality (groundedness and citation accuracy), not only classification.
 - Agent feedback on drafts (approved as is, edited, rejected) as an ongoing quality signal.
