@@ -284,7 +284,7 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 
 ## Testing
 
-- `pnpm test` runs the unit tests (jsdom) and the integration tests, which use a real PostgreSQL database (`TEST_DATABASE_URL`, wiped by the tests). Tests never call a real AI: they use the mock models from `ai/test` and the app's own mock provider, or a fake `fetch` for the Gemini provider.
+- `pnpm test` runs the unit tests (jsdom) and the integration tests, which use a real PostgreSQL database (`TEST_DATABASE_URL`, wiped by the tests). Tests never call a real AI: they use the mock models from `ai/test` and the app's own mock provider, or a fake `fetch` for the Gemini provider. Vitest and the Playwright test server set `AI_PROVIDER=mock` themselves, so this holds even when `.env.local` is set up for Gemini.
 - `pnpm test:e2e` runs Playwright against the app on a desktop and a phone viewport. First time only: `pnpm exec playwright install chromium`. With `CI=1`, Playwright runs against the production build (`pnpm build` first).
 - `pnpm lint`, `pnpm typecheck` and `pnpm format:check` keep the code consistent.
 

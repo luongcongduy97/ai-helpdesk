@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: { tsconfigPaths: true },
   test: {
+    // Tests never call a real AI, whatever .env.local says.
+    env: { AI_PROVIDER: "mock" },
     projects: [
       {
         extends: true,

@@ -32,6 +32,8 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 120_000,
-    env: { BETTER_AUTH_URL: baseURL },
+    // Tests never call a real AI, even when .env.local sets AI_PROVIDER=gemini:
+    // process.env takes precedence over .env files in Next.js.
+    env: { BETTER_AUTH_URL: baseURL, AI_PROVIDER: "mock" },
   },
 });
