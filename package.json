@@ -23,7 +23,8 @@
     "db:reembed": "tsx scripts/reembed.ts",
     "screenshots": "playwright test --config playwright.screenshots.config.ts && bash scripts/screenshots/make-gif.sh",
     "eval": "tsx scripts/eval.ts",
-    "db:reset-demo": "tsx scripts/reset-demo.ts"
+    "db:reset-demo": "tsx scripts/reset-demo.ts",
+    "video": "playwright test --config playwright.video.config.ts && bash scripts/video/make-video.sh"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",

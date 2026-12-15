@@ -249,18 +249,19 @@ Locally, `pnpm db:reset-demo --confirm` does the same to the database in `.env.l
 
 ### Scripts
 
-| Command                        | What it does                                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `pnpm dev`                     | Start the development server                                                                    |
-| `pnpm build`                   | Production build                                                                                |
-| `pnpm lint`                    | ESLint                                                                                          |
-| `pnpm typecheck`               | Generate route types and run `tsc --noEmit`                                                     |
-| `pnpm test`                    | Unit and integration tests (Vitest)                                                             |
-| `pnpm test:e2e`                | End-to-end tests (Playwright)                                                                   |
-| `pnpm db:reset-demo --confirm` | Return the database to the seed data (deletes visitors' tickets, accounts and changed articles) |
-| `pnpm eval`                    | Measure classification accuracy on `eval/dataset.json` (real Gemini; `--mock` for a dry run)    |
-| `pnpm screenshots`             | Regenerate the README screenshots in `public/screenshots/`                                      |
-| `pnpm format`                  | Format with Prettier                                                                            |
+| Command                        | What it does                                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                     | Start the development server                                                                                   |
+| `pnpm build`                   | Production build                                                                                               |
+| `pnpm lint`                    | ESLint                                                                                                         |
+| `pnpm typecheck`               | Generate route types and run `tsc --noEmit`                                                                    |
+| `pnpm test`                    | Unit and integration tests (Vitest)                                                                            |
+| `pnpm test:e2e`                | End-to-end tests (Playwright)                                                                                  |
+| `pnpm db:reset-demo --confirm` | Return the database to the seed data (deletes visitors' tickets, accounts and changed articles)                |
+| `pnpm eval`                    | Measure classification accuracy on `eval/dataset.json` (real Gemini; `--mock` for a dry run)                   |
+| `pnpm video`                   | Record the demo video on the live site (`DEMO_URL` to change it) into `docs/video/` (not in git; needs ffmpeg) |
+| `pnpm screenshots`             | Regenerate the README screenshots in `public/screenshots/`                                                     |
+| `pnpm format`                  | Format with Prettier                                                                                           |
 
 ## Environment variables
 
