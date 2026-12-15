@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef } from "react";
+import { useActionState, useId, useRef } from "react";
 import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import { TextAreaField } from "@/components/text-area-field";
 import { MAX_INPUT_LENGTH, MAX_SUBJECT_LENGTH } from "@/db/schema";
@@ -15,23 +15,24 @@ export function NewTicketForm() {
   const formRef = useRef<HTMLFormElement>(null);
   useFocusFirstInvalid(formRef, state);
   const subjectErrors = state.fieldErrors?.subject;
+  const subjectId = useId();
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1">
-        <label htmlFor="subject" className="text-sm font-medium">
+        <label htmlFor={subjectId} className="text-sm font-medium">
           Subject
         </label>
         <input
-          id="subject"
+          id={subjectId}
           name="subject"
           maxLength={MAX_SUBJECT_LENGTH * 2}
           defaultValue={state.values?.subject}
           aria-invalid={subjectErrors ? true : undefined}
-          aria-describedby={subjectErrors ? "subject-error" : undefined}
+          aria-describedby={subjectErrors ? `${subjectId}-error` : undefined}
           className="input"
         />
         {subjectErrors && (
-          <p id="subject-error" className="text-sm text-danger">
+          <p id={`${subjectId}-error`} className="text-sm text-danger">
             {subjectErrors[0]}
           </p>
         )}

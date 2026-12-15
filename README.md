@@ -296,7 +296,7 @@ What is covered, among others: every permission rule (per service, per route and
 - Every page works from 360 px phones to desktop; Playwright runs all E2E tests on a desktop and a phone viewport (Pixel 7).
 - The main flows work with the keyboard only (`e2e/keyboard.spec.ts`): a customer sends a ticket, and an agent generates and approves a draft, without a mouse. Focus outlines are always visible.
 - Text contrast meets WCAG AA (4.5:1, 3:1 for large text) in light and dark mode: `e2e/color-contrast.spec.ts` measures every visible text on the main pages, including the AI draft, error messages and labels, in both colour schemes. Colours come from CSS variables in `src/app/globals.css` (`--surface`, `--danger`, `--accent-solid`) with a dark-mode value each.
-- Form errors are linked to their fields (`aria-invalid`, `aria-describedby`), and after a failed submit focus moves to the first field with an error. Loading states and live AI output are announced (`role="status"`).
+- Form errors are linked to their fields (`aria-invalid`, `aria-describedby`), and after a failed submit focus moves to the first field with an error. Field ids come from React's `useId()`, so each field keeps its own label and hint even when Next.js keeps earlier pages (with fields of the same name) in the DOM (`e2e/accessible-names.spec.ts`). Loading states and live AI output are announced (`role="status"`).
 
 ### Continuous integration
 

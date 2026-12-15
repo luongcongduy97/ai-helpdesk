@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useRef } from "react";
+import { useActionState, useId, useRef } from "react";
 import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import type { AuthFormState } from "./actions";
 
@@ -93,15 +93,17 @@ function Field({
   errors?: string[];
   hint?: string;
 }) {
-  const errorId = `${name}-error`;
-  const hintId = `${name}-hint`;
+  // Unique per instance: Next.js keeps earlier pages (with fields of the same name) in the DOM.
+  const fieldId = `${useId()}${name}`;
+  const errorId = `${fieldId}-error`;
+  const hintId = `${fieldId}-hint`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={fieldId} className="text-sm font-medium">
         {label}
       </label>
       <input
-        id={name}
+        id={fieldId}
         name={name}
         type={type}
         autoComplete={autoComplete}

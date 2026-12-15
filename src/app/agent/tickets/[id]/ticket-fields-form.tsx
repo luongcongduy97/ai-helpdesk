@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import {
   CATEGORIES,
   PRIORITIES,
@@ -114,12 +114,14 @@ function Select({
   onChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   children: React.ReactNode;
 }) {
+  // Unique per instance: Next.js keeps earlier ticket pages in the DOM.
+  const fieldId = `${useId()}${id}`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={fieldId} className="text-sm font-medium">
         {label}
       </label>
-      <select id={id} name={name} value={value} onChange={onChange} className="input">
+      <select id={fieldId} name={name} value={value} onChange={onChange} className="input">
         {children}
       </select>
     </div>

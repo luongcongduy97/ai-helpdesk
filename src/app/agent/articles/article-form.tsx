@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef } from "react";
+import { useActionState, useId, useRef } from "react";
 import { useFocusFirstInvalid } from "@/components/use-focus-first-invalid";
 import { TextAreaField } from "@/components/text-area-field";
 import { Notice } from "@/components/ui";
@@ -22,6 +22,7 @@ export function ArticleForm({
   useFocusFirstInvalid(formRef, state);
   const values = state.values ?? initial;
   const titleErrors = state.fieldErrors?.title;
+  const titleId = useId();
   return (
     <form
       ref={formRef}
@@ -32,20 +33,20 @@ export function ArticleForm({
     >
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <div className="flex flex-col gap-1">
-        <label htmlFor="title" className="text-sm font-medium">
+        <label htmlFor={titleId} className="text-sm font-medium">
           Title
         </label>
         <input
-          id="title"
+          id={titleId}
           name="title"
           maxLength={MAX_SUBJECT_LENGTH * 2}
           defaultValue={values?.title}
           aria-invalid={titleErrors ? true : undefined}
-          aria-describedby={titleErrors ? "title-error" : undefined}
+          aria-describedby={titleErrors ? `${titleId}-error` : undefined}
           className="input"
         />
         {titleErrors && (
-          <p id="title-error" className="text-sm text-danger">
+          <p id={`${titleId}-error`} className="text-sm text-danger">
             {titleErrors[0]}
           </p>
         )}

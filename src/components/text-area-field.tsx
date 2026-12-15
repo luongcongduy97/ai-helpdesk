@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 /** Labelled textarea with a live character counter and server error message. */
 export function TextAreaField({
@@ -22,15 +22,17 @@ export function TextAreaField({
 }) {
   const [length, setLength] = useState(defaultValue.length);
   const over = length > maxLength;
-  const counterId = `${name}-counter`;
-  const errorId = `${name}-error`;
-  const hintId = `${name}-hint`;
+  // Unique per instance: Next.js keeps earlier pages (with fields of the same name) in the DOM.
+  const fieldId = `${useId()}${name}`;
+  const counterId = `${fieldId}-counter`;
+  const errorId = `${fieldId}-error`;
+  const hintId = `${fieldId}-hint`;
   const describedBy = [hint ? hintId : null, counterId, errors ? errorId : null]
     .filter(Boolean)
     .join(" ");
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={fieldId} className="text-sm font-medium">
         {label}
       </label>
       {hint && (
@@ -39,7 +41,7 @@ export function TextAreaField({
         </p>
       )}
       <textarea
-        id={name}
+        id={fieldId}
         name={name}
         rows={rows}
         defaultValue={defaultValue}
