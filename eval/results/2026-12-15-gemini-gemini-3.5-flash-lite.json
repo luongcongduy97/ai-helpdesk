@@ -1,0 +1,684 @@
+{
+  "date": "2026-12-15",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "isSample": false,
+  "delayMs": 6000,
+  "score": {
+    "total": 50,
+    "failed": 0,
+    "categoryAccuracy": 0.98,
+    "priorityAccuracy": 0.7,
+    "perCategory": {
+      "billing": {
+        "total": 10,
+        "correct": 10,
+        "accuracy": 1
+      },
+      "bug": {
+        "total": 10,
+        "correct": 10,
+        "accuracy": 1
+      },
+      "feature_request": {
+        "total": 10,
+        "correct": 10,
+        "accuracy": 1
+      },
+      "account": {
+        "total": 10,
+        "correct": 10,
+        "accuracy": 1
+      },
+      "other": {
+        "total": 10,
+        "correct": 9,
+        "accuracy": 0.9
+      }
+    },
+    "confusion": {
+      "billing": {
+        "billing": 10,
+        "bug": 0,
+        "feature_request": 0,
+        "account": 0,
+        "other": 0,
+        "failed": 0
+      },
+      "bug": {
+        "billing": 0,
+        "bug": 10,
+        "feature_request": 0,
+        "account": 0,
+        "other": 0,
+        "failed": 0
+      },
+      "feature_request": {
+        "billing": 0,
+        "bug": 0,
+        "feature_request": 10,
+        "account": 0,
+        "other": 0,
+        "failed": 0
+      },
+      "account": {
+        "billing": 0,
+        "bug": 0,
+        "feature_request": 0,
+        "account": 10,
+        "other": 0,
+        "failed": 0
+      },
+      "other": {
+        "billing": 1,
+        "bug": 0,
+        "feature_request": 0,
+        "account": 0,
+        "other": 9,
+        "failed": 0
+      }
+    },
+    "medianLatencyMs": 2085
+  },
+  "items": [
+    {
+      "id": "b01",
+      "expected": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "latencyMs": 2078
+    },
+    {
+      "id": "b02",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 1072
+    },
+    {
+      "id": "b03",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 2525
+    },
+    {
+      "id": "b04",
+      "expected": {
+        "category": "billing",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "latencyMs": 2517
+    },
+    {
+      "id": "b05",
+      "expected": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "medium"
+      },
+      "latencyMs": 5134
+    },
+    {
+      "id": "b06",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 2687
+    },
+    {
+      "id": "b07",
+      "expected": {
+        "category": "billing",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 950
+    },
+    {
+      "id": "b08",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 2040
+    },
+    {
+      "id": "b09",
+      "expected": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "latencyMs": 3590
+    },
+    {
+      "id": "b10",
+      "expected": {
+        "category": "billing",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 5329
+    },
+    {
+      "id": "g01",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 3158
+    },
+    {
+      "id": "g02",
+      "expected": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 1151
+    },
+    {
+      "id": "g03",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "latencyMs": 1049
+    },
+    {
+      "id": "g04",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 740
+    },
+    {
+      "id": "g05",
+      "expected": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 3741
+    },
+    {
+      "id": "g06",
+      "expected": {
+        "category": "bug",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "low"
+      },
+      "latencyMs": 3525
+    },
+    {
+      "id": "g07",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "latencyMs": 2561
+    },
+    {
+      "id": "g08",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 1819
+    },
+    {
+      "id": "g09",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "latencyMs": 858
+    },
+    {
+      "id": "g10",
+      "expected": {
+        "category": "bug",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "bug",
+        "priority": "high"
+      },
+      "latencyMs": 2572
+    },
+    {
+      "id": "f01",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 2734
+    },
+    {
+      "id": "f02",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 3268
+    },
+    {
+      "id": "f03",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 828
+    },
+    {
+      "id": "f04",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 1543
+    },
+    {
+      "id": "f05",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 2541
+    },
+    {
+      "id": "f06",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 1209
+    },
+    {
+      "id": "f07",
+      "expected": {
+        "category": "feature_request",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 910
+    },
+    {
+      "id": "f08",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 2529
+    },
+    {
+      "id": "f09",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 3079
+    },
+    {
+      "id": "f10",
+      "expected": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "feature_request",
+        "priority": "low"
+      },
+      "latencyMs": 3015
+    },
+    {
+      "id": "a01",
+      "expected": {
+        "category": "account",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "high"
+      },
+      "latencyMs": 2091
+    },
+    {
+      "id": "a02",
+      "expected": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "high"
+      },
+      "latencyMs": 2245
+    },
+    {
+      "id": "a03",
+      "expected": {
+        "category": "account",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "low"
+      },
+      "latencyMs": 2561
+    },
+    {
+      "id": "a04",
+      "expected": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "latencyMs": 827
+    },
+    {
+      "id": "a05",
+      "expected": {
+        "category": "account",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "latencyMs": 1706
+    },
+    {
+      "id": "a06",
+      "expected": {
+        "category": "account",
+        "priority": "high"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "high"
+      },
+      "latencyMs": 1302
+    },
+    {
+      "id": "a07",
+      "expected": {
+        "category": "account",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "low"
+      },
+      "latencyMs": 2233
+    },
+    {
+      "id": "a08",
+      "expected": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "low"
+      },
+      "latencyMs": 856
+    },
+    {
+      "id": "a09",
+      "expected": {
+        "category": "account",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "low"
+      },
+      "latencyMs": 2463
+    },
+    {
+      "id": "a10",
+      "expected": {
+        "category": "account",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "account",
+        "priority": "low"
+      },
+      "latencyMs": 2329
+    },
+    {
+      "id": "o01",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 825
+    },
+    {
+      "id": "o02",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 1816
+    },
+    {
+      "id": "o03",
+      "expected": {
+        "category": "other",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 1183
+    },
+    {
+      "id": "o04",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 807
+    },
+    {
+      "id": "o05",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "latencyMs": 775
+    },
+    {
+      "id": "o06",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 2177
+    },
+    {
+      "id": "o07",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 1733
+    },
+    {
+      "id": "o08",
+      "expected": {
+        "category": "other",
+        "priority": "medium"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 1295
+    },
+    {
+      "id": "o09",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 1200
+    },
+    {
+      "id": "o10",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "predicted": {
+        "category": "other",
+        "priority": "low"
+      },
+      "latencyMs": 5464
+    }
+  ]
+}

@@ -54,3 +54,11 @@ next-env.d.ts
 
 # Eval runs with the sample model are only pipeline checks
 /eval/results/*mock*
+
+#AI
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.github/skills/

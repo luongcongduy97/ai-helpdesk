@@ -2,3 +2,14 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   esbuild: true
+permissions:
+  ai:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills
