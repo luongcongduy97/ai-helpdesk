@@ -321,7 +321,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request:
 | account         | 10 / 10 |
 | other           | 9 / 10  |
 
-The one wrong category was a question about discounts for charities, labelled _other_ and classified as _billing_. Priority is harder: it is partly a judgement call, and most misses were one level apart. This is one run on a small, hand-written set, so treat the numbers as a rough check, not a benchmark. Draft quality and retrieval have not been measured yet.
+The one wrong category was a question about discounts for charities, labelled _other_ and classified as _billing_. Priority is harder and partly a judgement call: all 15 misses were one level apart (7 times _medium_ rated _low_, 6 times _medium_ rated _high_, 2 times _high_ rated _medium_), never _low_ against _high_. This is one run on a small, hand-written set, so treat the numbers as a rough check, not a benchmark. Draft quality and retrieval have not been measured yet.
 
 ## Security
 
